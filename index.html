@@ -487,11 +487,13 @@ await page.goForward();</code></pre>
 <div id="dragSource" draggable="true" class="card">Drag this item</div>
 <div id="dropTarget" class="card" style="min-height:70px;border:2px dashed #789">Drop item here</div>
 </div> -->
-
 <div class="group">
     <h3>Drag and drop</h3>
 
-    <div id="dragSource" draggable="true" class="card">
+    <div id="dragSource"
+         draggable="true"
+         class="card"
+         ondragstart="event.dataTransfer.setData('text/plain', 'dragSource')">
         Drag this item
     </div>
 
@@ -508,11 +510,15 @@ await page.goForward();</code></pre>
     function dropItem(event) {
         event.preventDefault();
 
-        event.currentTarget.textContent =
-            'Dragged item dropped successfully';
+        const draggedItem = event.dataTransfer.getData('text/plain');
+
+        if (draggedItem === 'dragSource') {
+            event.currentTarget.textContent =
+                'Dragged item dropped successfully';
+        }
     }
 </script>
-  
+
 <div class="group">
 <h3>Keyboard input</h3>
 <label for="keyboardInput">Type and press Enter</label><br>
