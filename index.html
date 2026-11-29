@@ -490,35 +490,39 @@ await page.goForward();</code></pre>
 <div class="group">
     <h3>Drag and drop</h3>
 
-    <div id="dragSource"
-         draggable="true"
-         class="card"
-         ondragstart="event.dataTransfer.setData('text/plain', 'dragSource')">
+    <div id="dragSource" draggable="true" class="card">
         Drag this item
     </div>
 
-    <div id="dropTarget"
-         class="card"
-         style="min-height:70px;border:2px dashed #789"
-         ondragover="event.preventDefault()"
-         ondrop="dropItem(event)">
+    <div id="dropTarget" class="card"
+         style="min-height:70px;border:2px dashed #789">
         Drop item here
     </div>
 </div>
 
 <script>
-    function dropItem(event) {
+    const source = document.getElementById('dragSource');
+    const target = document.getElementById('dropTarget');
+
+    source.addEventListener('dragstart', (event) => {
+        event.dataTransfer.setData('text/plain', 'Drag this item');
+    });
+
+    target.addEventListener('dragover', (event) => {
+        event.preventDefault();
+    });
+
+    target.addEventListener('drop', (event) => {
         event.preventDefault();
 
-        const draggedItem = event.dataTransfer.getData('text/plain');
+        const data = event.dataTransfer.getData('text/plain');
 
-        if (draggedItem === 'dragSource') {
-            event.currentTarget.textContent =
-                'Dragged item dropped successfully';
+        if (data === 'Drag this item') {
+            target.textContent = 'Dragged item dropped successfully';
         }
-    }
+    });
 </script>
-
+  
 <div class="group">
 <h3>Keyboard input</h3>
 <label for="keyboardInput">Type and press Enter</label><br>
