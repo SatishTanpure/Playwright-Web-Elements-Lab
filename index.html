@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Playwright Complete Web Elements Lab</title>
+<style>
+:root{font-family:Inter,Segoe UI,Arial,sans-serif;color:#172033;background:#f4f7fb;font-synthesis:none}
+*{box-sizing:border-box}
+body{overflow-x:hidden;margin:0;background:#f4f7fb;color:#172033}
+.app-header{display:flex;align-items:center;gap:14px;padding:16px clamp(18px,4vw,48px);background:#101f3b;color:#fff;min-height:76px;box-shadow:0 3px 14px #0b18301c}
+.brand-mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#5b8def,#2456b7);display:grid;place-items:center;font-weight:800;letter-spacing:.5px}
+.brand-copy{flex:1}.brand-copy h1{font-size:19px;margin:0 0 4px;color:#fff}.brand-copy p{margin:0;color:#b9c8e2;font-size:12px}
+.header-user{display:flex;align-items:center;gap:10px;font-size:13px;color:#e3eaf6}.user-dot{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#dbeafe;color:#1d4ed8;font-weight:700}
+.logout-btn{background:#263b5d;border:1px solid #405579;color:white;padding:8px 13px;border-radius:8px;margin:0}
+#mainNavigation{
+  position:sticky;top:0;z-index:30;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));
+  align-items:stretch;gap:8px;width:100%;padding:12px clamp(14px,3vw,38px);
+  background:linear-gradient(180deg,#ffffff 0%,#f8faff 100%);
+  border-bottom:1px solid #dfe7f2;box-shadow:0 5px 16px #162b4d0d;
+  overflow:visible;white-space:normal
+}
+#mainNavigation button{
+  display:flex;align-items:center;justify-content:center;min-height:42px;
+  width:100%;min-width:0;margin:0;padding:9px 10px;
+  border:1px solid #e5eaf2;border-radius:10px;
+  background:#fff;color:#536178;font-size:12.5px;font-weight:650;
+  line-height:1.25;text-align:center;white-space:normal;
+  box-shadow:0 1px 2px #162b4d08;transition:background .18s,border-color .18s,transform .18s,box-shadow .18s
+}
+#mainNavigation button:hover{background:#f0f5ff;color:#1c4fa5;border-color:#cbdcff;transform:translateY(-1px);box-shadow:0 4px 10px #1d4ed812}
+#mainNavigation button.active{background:linear-gradient(135deg,#eaf1ff,#f3f6ff);color:#174ea6;border-color:#b9cefa;box-shadow:inset 0 0 0 1px #d5e2ff}
+@media(max-width:900px){#mainNavigation{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}}
+@media(max-width:640px){#mainNavigation{grid-template-columns:repeat(2,minmax(0,1fr));padding:10px 12px;gap:6px}#mainNavigation button{font-size:12px;min-height:40px;padding:8px 6px}}
+@media(max-width:360px){#mainNavigation{grid-template-columns:1fr}}
+main{max-width:1320px;margin:28px auto;padding:0 clamp(14px,3vw,34px);min-height:65vh}
+.panel{display:none;background:transparent;border:0;border-radius:0;padding:0;margin:0 0 28px;animation:pageIn .22s ease}
+.panel.active{display:block}
+@keyframes pageIn{from{opacity:.55;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.panel>h2{font-size:25px;letter-spacing:-.5px;color:#172b4d;margin:0 0 9px}
+.page-description{max-width:980px;color:#63718a;line-height:1.7;font-size:14px;margin:0 0 22px;padding:13px 16px;background:#fff;border:1px solid #e5ebf4;border-left:4px solid #4779d0;border-radius:9px}
+.group{background:#fff;border:1px solid #e4eaf2;border-radius:12px;padding:19px;margin:14px 0;box-shadow:0 3px 12px #1b315008}
+.group h3{font-size:16px;color:#243b5e;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+label{display:inline-block;margin:8px 0 5px;font-size:13px;font-weight:600;color:#34445f}
+input,select,textarea,button{font:inherit}
+input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=color]):not([type=range]),select,textarea{padding:10px 12px;border:1px solid #cbd5e1;border-radius:8px;max-width:100%;background:#fff;color:#172033;min-height:40px}
+input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=color]):not([type=range]),select,textarea{width:min(100%,360px)}
+input:focus,select:focus,textarea:focus{outline:3px solid #dbeafe;border-color:#5b8def}
+input[type=checkbox],input[type=radio]{accent-color:#245fc2}
+button,.action{padding:10px 15px;border:1px solid #1e56a7;border-radius:8px;background:#245eb5;color:white;cursor:pointer;margin:5px 5px 5px 0;font-size:13px;font-weight:600;transition:.15s}
+button:hover{filter:brightness(.95);transform:translateY(-1px)}
+button.secondary{background:#eef2f7;border-color:#d9e1ec;color:#34445f}
+button.danger{background:#fff0ef;border-color:#f3c5c1;color:#b42318}
+button:disabled{opacity:.48;cursor:not-allowed;transform:none}
+a{color:#1e5cb5;font-weight:500}
+table{border-collapse:separate;border-spacing:0;width:100%;margin-top:10px;background:#fff;border:1px solid #e0e7f0;border-radius:9px;overflow:hidden}
+th,td{border:0;border-bottom:1px solid #e8edf4;padding:12px 13px;text-align:left;font-size:13px}
+th{background:#f1f5fb;color:#43536c;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+tr:last-child td{border-bottom:0}
+.notice{padding:13px 16px;background:#edf5ff;border:1px solid #d7e8ff;border-left:4px solid #3478c8;border-radius:9px;color:#34547c;line-height:1.5}
+.result{font-weight:600;color:#087443;min-height:22px;font-size:13px}.muted{color:#64748b;font-size:12px}
+.card{border:1px solid #dfe7f1;padding:14px;border-radius:9px;margin:8px 0;background:#f9fbfe}
+.custom-select{position:relative;display:inline-block;min-width:220px}
+.custom-menu{display:none;position:absolute;top:100%;left:0;background:white;border:1px solid #d6deea;border-radius:8px;min-width:100%;z-index:3;box-shadow:0 8px 24px #182c4a20}
+.custom-menu.open{display:block}.custom-menu button{display:block;width:100%;text-align:left;background:white;color:#202938;margin:0;border:0;border-radius:0}
+.custom-menu button:hover{background:#eaf2ff}
+[contenteditable=true]{border:1px dashed #8795a8;padding:12px;border-radius:7px;background:#fbfdff}
+footer.app-footer{text-align:center;padding:24px;color:#8490a3;font-size:12px;border-top:1px solid #e6ebf2;background:#fff}
+.app-footer span{padding:0 7px;color:#b6c0ce}
+iframe{width:100%;height:220px;border:1px solid #d5deea;border-radius:9px;background:#fff}
+.login-screen{min-height:100vh;display:grid;grid-template-columns:1fr 1fr;background:#fff}
+.login-visual{padding:clamp(35px,7vw,90px);background:radial-gradient(circle at 85% 15%,#2c5796 0,transparent 32%),linear-gradient(145deg,#101f3b,#183b70);color:white;display:flex;flex-direction:column;justify-content:center}
+.login-logo{width:54px;height:54px;border-radius:15px;background:#477ee0;display:grid;place-items:center;font-size:20px;font-weight:800;margin-bottom:44px}
+.eyebrow{font-size:11px;letter-spacing:.15em;font-weight:800;color:#6e91ce;margin:0 0 12px}
+.login-visual .eyebrow{color:#9ab9f0}
+.login-visual h1{font-size:clamp(36px,4vw,54px);line-height:1.12;letter-spacing:-1.5px;margin:0 0 18px;color:#fff}
+.login-visual h1 span{color:#8db4ff}
+.login-copy{max-width:440px;color:#c5d3e9;line-height:1.7;font-size:15px}
+.login-points{display:grid;gap:13px;margin-top:35px;color:#d9e5f7;font-size:13px}
+.login-form-wrap{display:grid;place-items:center;padding:30px}
+.login-card{width:min(100%,410px);padding:20px 10px}
+.login-card h2{font-size:27px;letter-spacing:-.6px;margin:0 0 8px;color:#1a2c49}
+.login-subtitle{color:#77849a;font-size:14px;margin:0 0 28px}
+.login-card>input{display:block;width:100%!important;margin:5px 0 17px}
+.login-card>label{margin-bottom:4px}
+.login-options{display:flex;align-items:center;justify-content:space-between;margin:5px 0 22px}
+.remember-label{display:flex;align-items:center;gap:6px;margin:0;font-weight:500}
+.demo-hint{font-size:11px;color:#6c7a90;background:#f0f4fa;padding:5px 8px;border-radius:20px}
+.login-submit{width:100%;padding:13px 16px;text-align:left;display:flex;justify-content:space-between;align-items:center;background:#205bb5;border:0;font-size:14px}
+.login-error{color:#b42318;font-size:13px;min-height:18px}
+.credentials-hint{font-size:12px;color:#8994a6;background:#f6f8fb;padding:11px;border-radius:8px}
+.dashboard-welcome{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:28px 30px;background:linear-gradient(115deg,#173966,#255eaa);border-radius:16px;color:#fff;overflow:hidden}
+.dashboard-welcome .eyebrow{color:#a8c5f3}.dashboard-welcome h2{font-size:27px;color:#fff;margin:0 0 8px}.dashboard-welcome p:not(.eyebrow){color:#d2e1f7;margin:0;font-size:14px}
+.dashboard-art{font-size:44px;font-weight:900;color:#fff;opacity:.9;text-align:center;min-width:150px}.dashboard-art span{display:block;font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:#bdd2f4}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:15px;margin:18px 0 28px}
+.stat-card{background:#fff;border:1px solid #e4eaf2;border-radius:12px;padding:17px 20px;display:grid;grid-template-columns:42px 1fr;column-gap:12px;align-items:center}
+.stat-icon{grid-row:span 2;width:40px;height:40px;border-radius:11px;background:#edf3ff;color:#245eb5;display:grid;place-items:center;font-size:20px}
+.stat-card strong{font-size:23px;color:#1d3558}.stat-card span:last-child{font-size:12px;color:#78869c}
+.section-heading{font-size:17px;color:#263b5b;margin:0 0 12px}
+.module-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.module-card{margin:0;padding:18px;text-align:left;background:#fff;color:#263b5b;border:1px solid #e3eaf3;border-radius:12px;display:flex;flex-direction:column;gap:8px;min-height:145px}
+.module-card>span{font-size:21px;color:#2b66bf}.module-card b{font-size:14px}.module-card small{font-size:12px;color:#748198;line-height:1.45}.module-card i{font-size:11px;font-style:normal;color:#2862b6;margin-top:auto}
+@media(max-width:800px){.login-screen{grid-template-columns:1fr}.login-visual{display:none}.login-form-wrap{min-height:100vh}.module-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.app-header{padding:12px}.brand-copy h1{font-size:15px}.brand-copy p{font-size:10px}.header-user{font-size:0;gap:6px}.logout-btn{font-size:12px;padding:7px 9px}#mainNavigation{padding:9px 10px;gap:4px}#mainNavigation button{padding:8px 10px;font-size:12px}main{margin:18px auto}.panel>h2{font-size:21px}.group{padding:14px}.stats-grid{grid-template-columns:1fr}.module-grid{grid-template-columns:1fr 1fr}.dashboard-welcome{padding:22px}.dashboard-art{display:none}}
+
+/* Locator checker */
+.locator-checker-card{padding:22px}
+.locator-checker-grid{display:grid;grid-template-columns:repeat(2,minmax(220px,1fr));gap:16px}
+.locator-checker-grid select{display:block;width:100%;max-width:none}
+.locator-query-row{display:flex;gap:8px;align-items:center}
+.locator-query-row input{flex:1;width:auto!important;max-width:none!important}
+.locator-query-row button{white-space:nowrap}
+.locator-examples{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0 18px}
+.locator-examples>span{font-size:12px;color:#78869c}
+.locator-examples .example-locator{margin:0;padding:6px 9px;background:#f0f5ff;border:1px solid #d9e6fb;color:#2456a2;font-size:11px}
+.locator-check-summary{padding:13px 15px;background:#f3f7fd;border:1px solid #e0e9f6;border-radius:9px;color:#334967;font-size:13px;font-weight:700;margin-top:12px}
+.locator-check-error{color:#b42318;font-size:12px;margin-top:8px}
+.locator-result-item{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;border:1px solid #e3eaf3;border-radius:9px;padding:12px 14px;margin-top:9px;background:#fff}
+.locator-result-main{min-width:0}
+.locator-result-title{font-weight:700;color:#243b5e;font-size:13px;margin-bottom:4px}
+.locator-result-meta{font-size:11px;color:#718096;overflow-wrap:anywhere;line-height:1.5}
+.locator-result-item button{margin:0;white-space:nowrap}
+.locator-result-empty{padding:14px;color:#78869c;font-size:13px}
+.locator-highlight{outline:3px solid #f59e0b!important;outline-offset:3px!important;box-shadow:0 0 0 6px #f59e0b30!important;position:relative;z-index:2}
+@media(max-width:650px){.locator-checker-grid{grid-template-columns:1fr}.locator-query-row{flex-wrap:wrap}.locator-query-row input{flex-basis:100%}.locator-result-item{grid-template-columns:1fr}.locator-result-item button{justify-self:start}}
+
+
+</style>
+</head>
+<body>
+
+<section id="loginScreen" class="login-screen">
+  <div class="login-visual">
+    <div class="login-logo">QA</div>
+    <p class="eyebrow">QUALITY ENGINEERING LAB</p>
+    <h1>Practice. Automate.<br><span>Get Better.</span></h1>
+    <p class="login-copy">A hands-on environment to explore real web controls and build confidence with Playwright automation.</p>
+    <div class="login-points"><span>✓ Real interactive controls</span><span>✓ Locator practice playground</span><span>✓ UI automation scenarios</span></div>
+  </div>
+  <div class="login-form-wrap">
+    <form id="loginForm" class="login-card">
+      <p class="eyebrow">WELCOME BACK</p>
+      <h2>Sign in to your workspace</h2>
+      <p class="login-subtitle">Use the demo administrator account to continue.</p>
+      <label for="loginUsername">Username</label>
+      <input id="loginUsername" name="username" type="text" placeholder="Enter username" autocomplete="username" required>
+      <label for="loginPassword">Password</label>
+      <input id="loginPassword" name="password" type="password" placeholder="Enter password" autocomplete="current-password" required>
+      <div class="login-options"><label class="remember-label"><input id="rememberMe" type="checkbox"> Remember me</label><span class="demo-hint">Demo account</span></div>
+      <button class="login-submit" type="submit">Sign in <span>→</span></button>
+      <p id="loginError" class="login-error" role="alert"></p>
+      <p class="credentials-hint">Username: <b>admin</b> &nbsp; Password: <b>admin123</b></p>
+    </form>
+  </div>
+</section>
+<div id="appShell" style="display:none">
+
+<header class="app-header">
+  <div class="brand-mark">QA</div>
+  <div class="brand-copy">
+    <h1>QA Automation Practice Portal</h1>
+    <p>Interactive Web Elements Practice Lab for QA Automation</p>
+  </div>
+  <div class="header-user"><span class="user-dot">A</span><span>Administrator</span><button id="logoutButton" class="logout-btn" type="button">Logout</button></div>
+</header>
+
+<nav aria-label="Practice sections" id="mainNavigation">
+<button class="active" data-tab="dashboard">Dashboard</button>
+<button class="active" data-tab="forms">Forms & Inputs</button>
+<button data-tab="checks">Checkboxes & Radio</button>
+<button data-tab="dropdowns">Dropdowns</button>
+<button data-tab="buttons">Buttons & Links</button>
+<button data-tab="alerts">Alerts & Dialogs</button>
+<button data-tab="frames">Frames</button>
+<button data-tab="windows">Windows & Tabs</button>
+<button data-tab="files">Files</button>
+<button data-tab="tables">Tables & Lists</button>
+<button data-tab="dynamic">Dynamic UI & Waits</button>
+<button data-tab="mouse">Mouse & Keyboard</button>
+<button data-tab="html">HTML Elements</button>
+<button data-tab="locators">Locator Playground</button>
+<button data-tab="locatorChecker">Locator Validator</button>
+</nav>
+
+<main>
+
+<section class="panel active dashboard-panel" id="dashboard">
+  <div class="dashboard-welcome">
+    <div><p class="eyebrow">WORKSPACE OVERVIEW</p><h2>Welcome to your practice lab</h2><p>Choose a learning area below to practise web elements for Selenium, Playwright or another automation framework.</p></div>
+    <div class="dashboard-art">QA<span>Automation</span></div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><span class="stat-icon">▦</span><strong>13</strong><span>Practice modules</span></div>
+    <div class="stat-card"><span class="stat-icon">⌘</span><strong>50+</strong><span>Interactive controls</span></div>
+    <div class="stat-card"><span class="stat-icon">✓</span><strong>100%</strong><span>Hands-on learning</span></div>
+  </div>
+  <h3 class="section-heading">Explore practice modules</h3>
+  <div class="module-grid">
+    <button class="module-card" data-go="forms"><span>▤</span><b>Forms & Inputs</b><small>Text fields, validation and form actions</small><i>Open module →</i></button>
+    <button class="module-card" data-go="checks"><span>☑</span><b>Checkboxes & Radio</b><small>Selection controls and switches</small><i>Open module →</i></button>
+    <button class="module-card" data-go="dropdowns"><span>▾</span><b>Dropdowns</b><small>Native, multi-select and custom lists</small><i>Open module →</i></button>
+    <button class="module-card" data-go="buttons"><span>◉</span><b>Buttons & Links</b><small>Actions, navigation and mouse events</small><i>Open module →</i></button>
+    <button class="module-card" data-go="tables"><span>▦</span><b>Tables & Lists</b><small>Rows, cells and repeated elements</small><i>Open module →</i></button>
+    <button class="module-card" data-go="locators"><span>⌕</span><b>Locator Playground</b><small>Practise locator strategies across automation frameworks</small><i>Open module →</i></button>
+  </div>
+</section>
+
+<section class="panel" id="forms">
+<h2>1. Forms and input elements</h2>
+<p class="page-description">Practise common form controls used in real business applications, including text fields, passwords, dates, numbers, read-only fields and validated forms. Enter values, submit the form and verify the resulting status messages with your preferred automation framework.</p>
+<div class="grid">
+<div class="group">
+<h3>Text and identity inputs</h3>
+<label for="username">Username</label><br><input id="username" name="username" type="text" placeholder="Enter username" data-testid="username-input"><br>
+<label for="email">Email</label><br><input id="email" name="email" type="email" placeholder="name@example.com"><br>
+<label for="password">Password</label><br><input id="password" type="password" placeholder="Enter password"><br>
+<label for="searchInput">Search</label><br><input id="searchInput" type="search" placeholder="Search tests"><br>
+<label for="phone">Telephone</label><br><input id="phone" type="tel" placeholder="Mobile number"><br>
+<label for="website">Website URL</label><br><input id="website" type="url" placeholder="https://example.com"><br>
+<label for="readonly">Readonly field</label><br><input id="readonly" value="Read only value" readonly><br>
+<label for="disabled">Disabled field</label><br><input id="disabled" value="Disabled value" disabled>
+</div>
+<div class="group">
+<h3>Other input types</h3>
+<label for="birthDate">Date</label><br><input id="birthDate" type="date"><br>
+<label for="meetingTime">Time</label><br><input id="meetingTime" type="time"><br>
+<label for="appointment">Date and time</label><br><input id="appointment" type="datetime-local"><br>
+<label for="month">Month</label><br><input id="month" type="month"><br>
+<label for="week">Week</label><br><input id="week" type="week"><br>
+<label for="age">Number</label><br><input id="age" type="number" min="18" max="100" placeholder="Age"><br>
+<label for="favColor">Color</label><br><input id="favColor" type="color" value="#1756a5"><br>
+<label for="volume">Range slider</label><br><input id="volume" type="range" min="0" max="100" value="40"><br>
+<label for="comments">Textarea</label><br><textarea id="comments" rows="3" placeholder="Write comments"></textarea>
+</div>
+<div class="group">
+<h3>Form actions and validation</h3>
+<form id="sampleForm">
+<label for="fullName">Full name</label><br><input id="fullName" name="fullName" required minlength="2"><br>
+<label for="formEmail">Work email</label><br><input id="formEmail" type="email" required><br>
+<label for="formCountry">Country</label><br>
+<select id="formCountry"><option value="">Choose country</option><option>India</option><option>United States</option><option>United Kingdom</option></select><br>
+<label><input type="checkbox" id="terms" required> I accept the terms</label><br>
+<button type="submit" ref="submitButton">Submit form</button><button type="reset" class="secondary">Reset form</button>
+<p class="result" id="formResult" role="status" aria-live="polite"></p>
+</form>
+</div>
+</div>
+</section>
+
+<section class="panel" id="checks">
+<h2>2. Checkboxes, radio buttons and switches</h2>
+<p class="page-description">Learn how users select one or more options in an application. These examples include independent checkboxes, preselected values, radio-button groups and a switch-style control so you can practise check(), uncheck(), isChecked() and group selection.</p>
+<div class="group">
+<h3>Checkboxes</h3>
+<label><input type="checkbox" id="skillSelenium" name="skills" value="Selenium"> Selenium</label>
+<label><input type="checkbox" id="skillPlaywright" name="skills" value="Playwright"> Playwright</label>
+<label><input type="checkbox" id="skillKarate" name="skills" value="Karate"> Karate</label>
+<label><input type="checkbox" id="skillCypress" name="skills" value="Cypress" checked> Cypress (checked by default)</label>
+</div>
+<div class="group">
+<h3>Radio group</h3>
+<p>Choose experience:</p>
+<label><input type="radio" name="experience" id="exp0" value="0-3"> 0–3 years</label>
+<label><input type="radio" name="experience" id="exp4" value="4-7"> 4–7 years</label>
+<label><input type="radio" name="experience" id="exp8" value="8+" checked> 8+ years</label>
+</div>
+<div class="group">
+<h3>Switch-style checkbox</h3>
+<label><input type="checkbox" role="switch" id="notifications" checked> Enable notifications</label>
+</div>
+</section>
+
+<section class="panel" id="dropdowns">
+<h2>3. Native, multi-select, datalist and custom dropdowns</h2>
+<p class="page-description">Explore the different ways applications present selectable options, from standard HTML dropdowns to multi-select lists, autocomplete suggestions and custom JavaScript menus. Use these controls to practise selectOption() and option-state validation.</p>
+<div class="grid">
+<div class="group">
+<h3>Native single-select dropdown</h3>
+<label for="browserSelect">Choose browser</label><br>
+<select id="browserSelect" name="browser">
+<option value="">Select browser</option><option value="chrome">Chrome</option><option value="firefox">Firefox</option><option value="webkit">WebKit</option><option value="edge">Edge</option>
+</select>
+<p class="muted">Playwright: selectOption('chrome')</p>
+</div>
+<div class="group">
+<h3>Native multi-select dropdown</h3>
+<label for="multiSkills">Choose multiple skills (Ctrl/Cmd + click)</label><br>
+<select id="multiSkills" name="multiSkills" multiple size="5" aria-label="Choose multiple skills">
+<option value="selenium">Selenium</option><option value="playwright">Playwright</option><option value="karate">Karate</option><option value="cypress">Cypress</option><option value="restassured">REST Assured</option><option value="appium">Appium</option>
+</select>
+<p class="muted">Playwright: selectOption(['playwright','karate'])</p>
+</div>
+<div class="group">
+<h3>Optgroup dropdown</h3>
+<label for="teamSelect">Choose team</label><br>
+<select id="teamSelect">
+<optgroup label="Quality Engineering"><option>Manual QA</option><option>Automation QA</option></optgroup>
+<optgroup label="Engineering"><option>Frontend</option><option>Backend</option></optgroup>
+</select>
+</div>
+<div class="group">
+<h3>Datalist / autocomplete suggestions</h3>
+<label for="toolSuggest">Type a tool name</label><br>
+<input id="toolSuggest" list="toolOptions" placeholder="Start typing...">
+<datalist id="toolOptions"><option value="Playwright"><option value="Selenium"><option value="Cypress"><option value="Karate"><option value="Postman"></datalist>
+</div>
+<div class="group">
+<h3>Custom JavaScript dropdown</h3>
+<div class="custom-select">
+<button id="customDropdownButton" type="button" aria-haspopup="listbox" aria-expanded="false">Choose a framework ▾</button>
+<div class="custom-menu" id="customDropdownMenu" role="listbox" aria-label="Framework options">
+<button type="button" role="option" data-value="Playwright">Playwright</button>
+<button type="button" role="option" data-value="Selenium">Selenium</button>
+<button type="button" role="option" data-value="Cypress">Cypress</button>
+</div>
+</div>
+<p id="customDropdownResult" class="result" aria-live="polite"></p>
+</div>
+<div class="group">
+<h3>Custom multi-select checklist</h3>
+<label><input type="checkbox" name="customMulti" value="API"> API Testing</label><br>
+<label><input type="checkbox" name="customMulti" value="UI"> UI Testing</label><br>
+<label><input type="checkbox" name="customMulti" value="DB"> Database Testing</label>
+</div>
+</div>
+</section>
+
+<section class="panel" id="buttons">
+<h2>4. Buttons, links and navigation</h2>
+<p class="page-description">Practise buttons and links that trigger common application actions, navigation and browser interactions. The page includes enabled and disabled buttons, double-click and right-click targets, internal links and external navigation.</p>
+<div class="group">
+<button id="normalButton" type="button">Normal button</button>
+<button id="disabledButton" disabled>Disabled button</button>
+<button id="standaloneSubmitButton" type="button" data-testid="submit-button">Submit-type button</button>
+<button id="doubleClickButton" type="button" class="secondary">Double-click me</button>
+<button id="rightClickButton" type="button" class="secondary">Right-click me</button>
+<p id="buttonMessage" class="result" aria-live="polite"></p>
+</div>
+<div class="group">
+<h3>Links</h3>
+<a href="#tables" id="internalLink">Internal page anchor link</a><br>
+<a href="https://playwright.dev/" target="_blank" rel="noopener">Playwright website (new tab)</a><br>
+<a href="mailto:qa@example.com">Email link</a><br>
+<a href="https://example.com" title="Example website">Link with title attribute</a>
+</div>
+<div class="group">
+<h3>Navigation landmarks</h3>
+<nav aria-label="Example site navigation">
+<a href="#forms">Home</a> |
+<a href="#dropdowns">Products</a> |
+<a href="#tables">Reports</a> |
+<a href="#files">Downloads</a>
+</nav>
+</div>
+</section>
+
+<section class="panel" id="alerts">
+<h2>5. JavaScript alerts, confirm, prompt and dialogs</h2>
+<p class="page-description">Test browser-native JavaScript alert, confirmation and prompt dialogs, along with an HTML dialog window. These examples help you practise Playwright dialog event handling and interacting with modal content.</p>
+<div class="group">
+<button id="alertButton" onclick="alert('This is a JavaScript alert')">Show alert</button>
+<button id="confirmButton" onclick="document.getElementById('dialogResult').textContent = confirm('Do you want to continue?') ? 'Accepted' : 'Dismissed'">Show confirm</button>
+<button id="promptButton" onclick="document.getElementById('dialogResult').textContent = 'You entered: ' + (prompt('Enter your name') ?? 'Cancelled')">Show prompt</button>
+<p id="dialogResult" class="result" aria-live="polite"></p>
+</div>
+<div class="group">
+<h3>HTML dialog element</h3>
+<button id="openDialogButton">Open HTML dialog</button>
+<dialog id="sampleDialog">
+<h3>Practice dialog</h3><p>This is a native HTML dialog.</p>
+<button id="closeDialogButton">Close dialog</button>
+</dialog>
+</div>
+</section>
+
+<section class="panel" id="frames">
+<h2>6. iFrames and frame locators</h2>
+<p class="page-description">Work with an embedded iframe that contains its own form field, button and link. Practise switching into a frame using frameLocator() and interacting with elements that are outside the main document.</p>
+<p class="notice">Use frameLocator('#practiceFrame') to locate elements inside this iframe.</p>
+<iframe id="practiceFrame" title="Playwright practice iframe" srcdoc="<!DOCTYPE html><html><body style='font-family:Arial;padding:15px'><h2>Inside Practice Frame</h2><label for='frameUser'>Frame username</label><br><input id='frameUser' placeholder='Enter frame username'><br><button id='frameButton' onclick=&quot;document.getElementById('frameResult').textContent='Frame button clicked'&quot;>Click inside frame</button><p id='frameResult' role='status'></p><a href='https://playwright.dev/'>Frame link</a></div>
+</body></html>"></iframe>
+</section>
+
+<section class="panel" id="windows">
+<h2>7. Browser windows, tabs and popups</h2>
+<p class="page-description">Practise browser tab and popup handling using controls that open a new tab or a separate popup window. Use Playwright page events and popup handling to capture and validate newly opened pages.</p>
+<div class="group">
+<p>These buttons open real browser pages. Capture them with Playwright's page event or expect_popup.</p>
+<button id="newTabButton" onclick="window.open('https://example.com','_blank')">Open new tab</button>
+<button id="popupButton" onclick="window.open('about:blank','practicePopup','width=500,height=350')">Open popup window</button>
+</div>
+</section>
+
+<section class="panel" id="files">
+<h2>8. File upload and download</h2>
+<p class="page-description">Practise uploading single files, multiple files and image-only files, then trigger a generated text-file download. These controls are useful for learning setInputFiles() and download event handling.</p>
+<div class="grid">
+<div class="group">
+<h3>File upload</h3>
+<label for="singleFile">Upload one file</label><br><input id="singleFile" type="file"><br>
+<label for="multipleFiles">Upload multiple files</label><br><input id="multipleFiles" type="file" multiple><br>
+<label for="imageOnly">Image files only</label><br><input id="imageOnly" type="file" accept="image/*"><br>
+<p id="uploadResult" class="result" aria-live="polite"></p>
+</div>
+<div class="group">
+<h3>File download</h3>
+<p>Click to generate and download a small text file.</p>
+<a id="downloadLink" download="playwright-practice.txt" href="data:text/plain;charset=utf-8,Hello%20from%20Playwright%20Practice%20Lab">Download sample text file</a><br><br>
+<button id="downloadButton" type="button">Generate download</button>
+</div>
+</div>
+</section>
+
+<section class="panel" id="tables">
+<h2>9. Tables, lists and repeated elements</h2>
+<p class="page-description">Explore structured data in an employee table and repeated list elements. Practise locating rows by text, finding a specific cell, counting records and interacting with an action button inside the correct row.</p>
+<div class="group">
+<h3>Employee table</h3>
+<table id="employeeTable">
+<thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Status</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td>101</td><td>Rahul</td><td>QA Engineer</td><td>Active</td><td><button class="rowAction">View</button></td></tr>
+<tr><td>102</td><td>Priya</td><td>QA Lead</td><td>Active</td><td><button class="rowAction">View</button></td></tr>
+<tr><td>103</td><td>Amit</td><td>Developer</td><td>Inactive</td><td><button class="rowAction">View</button></td></tr>
+</tbody></table>
+<p id="tableResult" class="result" aria-live="polite"></p>
+</div>
+<div class="grid">
+<div class="group"><h3>Unordered list</h3><ul id="toolList"><li>Selenium</li><li>Playwright</li><li>Karate</li><li>Cypress</li></ul></div>
+<div class="group"><h3>Ordered list</h3><ol id="testSteps"><li>Plan</li><li>Design</li><li>Execute</li><li>Report</li></ol></div>
+<div class="group"><h3>Description list</h3><dl><dt>UI Testing</dt><dd>Validates user interface.</dd><dt>API Testing</dt><dd>Validates service endpoints.</dd></dl></div>
+</div>
+</section>
+
+<section class="panel" id="dynamic">
+<h2>10. Dynamic elements, waits and visibility</h2>
+<p class="page-description">Work with elements whose visibility, enabled state and content change after user actions or a delay. Practise auto-waiting, visibility assertions, dynamic locator counts and waiting for progress updates.</p>
+<div class="group">
+<button id="showHideButton">Show hidden message</button>
+<p id="hiddenMessage" hidden>This message was initially hidden.</p>
+<button id="enableButton" class="secondary">Enable disabled button after 2 seconds</button>
+<button id="delayedButton" disabled>Wait for me</button>
+<p id="dynamicResult" class="result" aria-live="polite"></p>
+</div>
+<div class="group">
+<h3>Dynamic content</h3>
+<button id="addItemButton">Add item</button>
+<button id="removeItemButton" class="danger">Remove last item</button>
+<ul id="dynamicList"><li>Initial item</li></ul>
+</div>
+<div class="group">
+<h3>Progress indicator</h3>
+<button id="startProgressButton">Start progress</button>
+<progress id="progressBar" value="0" max="100"></progress>
+<span id="progressText">0%</span>
+</div>
+<div class="group" id="browserNavigationPractice">
+  <h3>Browser navigation: refresh, go back and go forward</h3>
+  <p class="muted">Use these controls to practise browser navigation. Refresh reloads this same practice section. Go Back and Go Forward move through the practice pages you have visited in this application.</p>
+  <div class="button-row">
+    <button type="button" id="practiceReloadButton">Refresh current page</button>
+    <button type="button" class="secondary" id="practiceGoBackButton">← Go Back</button>
+    <button type="button" class="secondary" id="practiceGoForwardButton">Go Forward →</button>
+  </div>
+  <p id="browserNavigationStatus" class="result" aria-live="polite">Current practice page: Dynamic UI & Waits</p>
+  <div class="code-example">
+    <strong>Playwright TypeScript examples</strong>
+    <pre><code>await page.reload();
+await page.goBack();
+await page.goForward();</code></pre>
+  </div>
+</div>
+</section>
+
+<section class="panel" id="mouse">
+<h2>11. Mouse, keyboard and drag-and-drop</h2>
+<p class="page-description">Practise real user interactions beyond clicking, including hovering, right-clicking, dragging and dropping, keyboard input and editing contenteditable elements. These examples help you practise mouse and keyboard automation across testing frameworks.</p>
+<div class="group">
+<h3>Hover target</h3>
+<div id="hoverTarget" class="card" title="Hover over this card">Hover over this box</div>
+<p id="hoverResult" class="result"></p>
+</div>
+<div class="group">
+<h3>Drag and drop</h3>
+<div id="dragSource" draggable="true" class="card">Drag this item</div>
+<div id="dropTarget" class="card" style="min-height:70px;border:2px dashed #789">Drop item here</div>
+</div>
+<div class="group">
+<h3>Keyboard input</h3>
+<label for="keyboardInput">Type and press Enter</label><br>
+<input id="keyboardInput" placeholder="Type something and press Enter">
+<p id="keyboardResult" class="result"></p>
+</div>
+<div class="group">
+<h3>Contenteditable</h3>
+<div id="editableText" contenteditable="true">Edit this text directly.</div>
+</div>
+</section>
+
+<section class="panel" id="html">
+<h2>12. Semantic and other HTML elements</h2>
+<p class="page-description">Explore semantic HTML elements such as headings, paragraphs, articles, details, images, time, meter and progress. Practise locating content by accessible role, text, title and other semantic attributes.</p>
+<div class="group">
+<h3>Headings and text</h3>
+<h1>Heading level 1 inside section</h1><h2>Heading level 2</h2><h3>Heading level 3</h3>
+<p id="sampleParagraph">Paragraph with <strong>strong text</strong>, <em>emphasized text</em>, <mark>marked text</mark>, <small>small text</small> and <code>inline code</code>.</p>
+<blockquote cite="https://playwright.dev/">A blockquote element for locator practice.</blockquote>
+<pre><code>const status = "Ready";</code></pre>
+<hr>
+</div>
+<div class="grid">
+<div class="group"><h3>Semantic landmarks</h3><article><header><h4>Article heading</h4></header><p>Article content.</p><footer>Article footer</footer></article></div>
+<div class="group"><h3>Details and summary</h3><details id="moreDetails"><summary>Click to expand details</summary><p id="detailsContent">Additional hidden content is now available.</p></details></div>
+<div class="group"><h3>Image and figure</h3><figure><img src="https://placehold.co/180x90?text=Test+Image" alt="Sample test illustration"><figcaption>Sample image caption</figcaption></figure></div>
+<div class="group"><h3>Meter and progress</h3><label for="qualityMeter">Quality score</label><meter id="qualityMeter" min="0" max="100" value="75">75%</meter></div>
+</div>
+<div class="group">
+<h3>Other elements</h3>
+<abbr title="Quality Assurance">QA</abbr> |
+<time datetime="2026-11-29">29 November 2026</time> |
+<output id="sampleOutput">Output element</output> |
+<sup>superscript</sup> |
+<sub>subscript</sub> |
+<del>deleted</del> |
+<ins>inserted</ins>
+</div>
+</section>
+
+<section class="panel" id="locators">
+<h2>13. Locator playground – identify elements in different ways</h2>
+<p class="page-description">Use a dedicated locator playground to identify elements through roles, labels, placeholders, text, title attributes, test IDs and CSS selectors. Repeated buttons and nested elements let you practise first(), last(), nth(), count(), filtering and parent-child relationships.</p>
+<p class="notice">Use the same target to practise role, label, placeholder, text, title, test ID, CSS and XPath locators.</p>
+<div class="group" data-testid="locator-demo-card">
+<h3>Locator target area</h3>
+<label for="locatorName">Customer name</label><br>
+<input id="locatorName" name="customerName" placeholder="Enter customer name" data-testid="customer-name"><br>
+<button id="locatorSave" title="Save customer details">Save Customer</button>
+<p id="locatorStatus" role="status">Status: Not saved</p>
+<a href="#locators" aria-label="Go to locator practice section">Open locator section</a>
+</div>
+<div class="group">
+<h3>Duplicate text and buttons</h3>
+<button class="duplicateButton">Choose</button>
+<button class="duplicateButton">Choose</button>
+<button class="duplicateButton">Choose</button>
+<p class="muted">Practise getByRole(...).first(), .last(), .nth(1), count() and locator filtering.</p>
+</div>
+</section>
+
+<section class="panel" id="locatorChecker">
+  <h2>14. Locator Validator</h2>
+  <p class="page-description">Validate and compare locator strategies used in Selenium WebDriver and Playwright. Choose your framework, select a locator strategy, type its locator value in the input, and click Validate Locator. Review matching elements and open a result to navigate to and highlight it. This browser-based helper simulates locator matching against the page DOM; it does not execute Selenium or Playwright libraries.</p>
+  <div class="group locator-checker-card">
+    <h3>Find elements by locator</h3>
+    <div class="locator-checker-grid">
+      <div>
+        <label for="locatorFramework">Automation framework</label>
+        <select id="locatorFramework">
+          <option value="playwright">Playwright</option>
+          <option value="selenium">Selenium WebDriver</option>
+        </select>
+      </div>
+      <div>
+        <label for="locatorType">Locator strategy</label>
+        <select id="locatorType"></select>
+      </div>
+      <div>
+        <label for="locatorScope">Search scope</label>
+        <select id="locatorScope">
+          <option value="all">All practice pages</option>
+          <option value="forms">Forms & Inputs</option>
+          <option value="checks">Checkboxes & Radio</option>
+          <option value="dropdowns">Dropdowns</option>
+          <option value="buttons">Buttons & Links</option>
+          <option value="alerts">Alerts & Dialogs</option>
+          <option value="frames">Frames</option>
+          <option value="windows">Windows & Tabs</option>
+          <option value="files">Files</option>
+          <option value="tables">Tables & Lists</option>
+          <option value="dynamic">Dynamic UI & Waits</option>
+          <option value="mouse">Mouse & Keyboard</option>
+          <option value="html">HTML Elements</option>
+          <option value="locators">Locator Playground</option>
+        </select>
+      </div>
+    </div>
+    <label for="locatorQuery">Enter locator value</label>
+    <div class="locator-query-row">
+      <input id="locatorQuery" type="text" placeholder="Enter a locator value, e.g. username" autocomplete="off">
+      <button type="button" id="runLocatorCheck">Validate Locator</button>
+      <button type="button" id="clearLocatorCheck" class="secondary">Clear</button>
+    </div>
+    <p id="locatorHelp" class="muted locator-help">Select an automation framework and locator strategy. Available strategies and examples will update automatically.</p>
+    <div id="locatorCheckSummary" class="locator-check-summary" role="status" aria-live="polite">Enter a locator and select Check locator to see matching elements.</div>
+    <div id="locatorCheckError" class="locator-check-error" role="alert"></div>
+    <div id="locatorCheckResults" class="locator-check-results"></div>
+  </div>
+</section>
+
+</main>
+<footer class="app-footer">QA Automation Practice Portal <span>•</span> Built for Selenium, Playwright and other automation frameworks</footer>
+
+<script>/* Copyright (c) 2026 Satish Tanpure. All rights reserved.
+   Public demo build. Casual-copy deterrence only; not security protection.
+   Browser Inspect/DevTools remain enabled for locator learning. */
+(()=>{const d=atob('CgovLyBMb2NhdG9yIFZhbGlkYXRvcjogc2ltdWxhdGVzIGNvbW1vbiBQbGF5d3JpZ2h0IGxvY2F0b3Igc3R5bGVzIGFnYWluc3QgdGhlIHByYWN0aWNlLXBhZ2UgRE9NLgooZnVuY3Rpb24oKXsKICBjb25zdCBmcmFtZXdvcmtFbD1kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbG9jYXRvckZyYW1ld29yaycpOwogIGNvbnN0IHR5cGVFbD1kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbG9jYXRvclR5cGUnKTsKICBjb25zdCBoZWxwRWw9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2xvY2F0b3JIZWxwJyk7CiAgY29uc3Qgc2NvcGVFbD1kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbG9jYXRvclNjb3BlJyk7CgogIGNvbnN0IGxvY2F0b3JPcHRpb25zPXsKICAgIHBsYXl3cmlnaHQ6WwogICAgICB7dmFsdWU6J2NzcycsbGFiZWw6J2xvY2F0b3IoKSDigJQgQ1NTIHNlbGVjdG9yJyxzYW1wbGU6J2lucHV0JyxoaW50OidVc2UgYSBDU1Mgc2VsZWN0b3IsIGZvciBleGFtcGxlOiBpbnB1dCwgI3VzZXJuYW1lLCAucHJpbWFyeS1idXR0b24nfSwKICAgICAge3ZhbHVlOid4cGF0aCcsbGFiZWw6J2xvY2F0b3IoKSDigJQgWFBhdGgnLHNhbXBsZTonLy9idXR0b24nLGhpbnQ6J0VudGVyIGFuIFhQYXRoIGV4cHJlc3Npb24sIGZvciBleGFtcGxlOiAvL2J1dHRvbiBvciAvL2lucHV0W0BpZD0idXNlcm5hbWUiXSd9LAogICAgICB7dmFsdWU6J3JvbGUnLGxhYmVsOidnZXRCeVJvbGUoKScsc2FtcGxlOididXR0b258U3VibWl0JyxoaW50OidFbnRlciByb2xlfGFjY2Vzc2libGUgbmFtZSwgZm9yIGV4YW1wbGU6IGJ1dHRvbnxTdWJtaXQuIExlYXZlIHRoZSBuYW1lIGVtcHR5IGFmdGVyIHRoZSBwaXBlIHRvIG1hdGNoIGJ5IHJvbGUgb25seS4nfSwKICAgICAge3ZhbHVlOid0ZXh0JyxsYWJlbDonZ2V0QnlUZXh0KCknLHNhbXBsZTonU3VibWl0JyxoaW50OidFbnRlciB2aXNpYmxlIHRleHQgdG8gZmluZCwgZm9yIGV4YW1wbGU6IFN1Ym1pdCBvciBDcmVhdGUgYWNjb3VudC4nfSwKICAgICAge3ZhbHVlOidsYWJlbCcsbGFiZWw6J2dldEJ5TGFiZWwoKScsc2FtcGxlOidFbWFpbCcsaGludDonRW50ZXIgdGhlIGFzc29jaWF0ZWQgZm9ybSBsYWJlbCwgZm9yIGV4YW1wbGU6IEVtYWlsIG9yIFVzZXJuYW1lLid9LAogICAgICB7dmFsdWU6J3BsYWNlaG9sZGVyJyxsYWJlbDonZ2V0QnlQbGFjZWhvbGRlcigpJyxzYW1wbGU6J0VudGVyIHVzZXJuYW1lJyxoaW50OidFbnRlciBwbGFjZWhvbGRlciB0ZXh0LCBmb3IgZXhhbXBsZTogRW50ZXIgdXNlcm5hbWUuJ30sCiAgICAgIHt2YWx1ZTondGVzdGlkJyxsYWJlbDonZ2V0QnlUZXN0SWQoKScsc2FtcGxlOid1c2VybmFtZS1pbnB1dCcsaGludDonRW50ZXIgdGhlIGRhdGEtdGVzdGlkIHZhbHVlLCBmb3IgZXhhbXBsZTogdXNlcm5hbWUtaW5wdXQuJ30sCiAgICAgIHt2YWx1ZTonYWx0JyxsYWJlbDonZ2V0QnlBbHRUZXh0KCknLHNhbXBsZTonQ29tcGFueSBsb2dvJyxoaW50OidFbnRlciBpbWFnZSBhbHQgdGV4dC4nfSwKICAgICAge3ZhbHVlOid0aXRsZScsbGFiZWw6J2dldEJ5VGl0bGUoKScsc2FtcGxlOidIb3ZlciBvdmVyIHRoaXMgY2FyZCcsaGludDonRW50ZXIgdGhlIHRpdGxlIGF0dHJpYnV0ZSB0ZXh0Lid9CiAgICBdLAogICAgc2VsZW5pdW06WwogICAgICB7dmFsdWU6J2lkJyxsYWJlbDonQnkuSUQnLHNhbXBsZTondXNlcm5hbWUnLGhpbnQ6J0VudGVyIHRoZSBleGFjdCBpZCBhdHRyaWJ1dGUsIGZvciBleGFtcGxlOiB1c2VybmFtZS4nfSwKICAgICAge3ZhbHVlOiduYW1lJyxsYWJlbDonQnkuTkFNRScsc2FtcGxlOid1c2VybmFtZScsaGludDonRW50ZXIgdGhlIGV4YWN0IG5hbWUgYXR0cmlidXRlLCBmb3IgZXhhbXBsZTogdXNlcm5hbWUuJ30sCiAgICAgIHt2YWx1ZTonY2xhc3MnLGxhYmVsOidCeS5DTEFTU19OQU1FJyxzYW1wbGU6J2dyb3VwJyxoaW50OidFbnRlciBvbmUgY2xhc3MgbmFtZSBvbmx5LCB3aXRob3V0IGEgbGVhZGluZyBkb3QuJ30sCiAgICAgIHt2YWx1ZTondGFnJyxsYWJlbDonQnkuVEFHX05BTUUnLHNhbXBsZTonaW5wdXQnLGhpbnQ6J0VudGVyIGFuIEhUTUwgdGFnIG5hbWUsIGZvciBleGFtcGxlOiBpbnB1dCwgYnV0dG9uLCBzZWxlY3QuJ30sCiAgICAgIHt2YWx1ZTonY3NzJyxsYWJlbDonQnkuQ1NTX1NFTEVDVE9SJyxzYW1wbGU6JyN1c2VybmFtZScsaGludDonRW50ZXIgYSBDU1Mgc2VsZWN0b3IsIGZvciBleGFtcGxlOiAjdXNlcm5hbWUsIC5ncm91cCwgaW5wdXRbdHlwZT0iZW1haWwiXS4nfSwKICAgICAge3ZhbHVlOid4cGF0aCcsbGFiZWw6J0J5LlhQQVRIJyxzYW1wbGU6Jy8vYnV0dG9uJyxoaW50OidFbnRlciBhbiBYUGF0aCBleHByZXNzaW9uLCBmb3IgZXhhbXBsZTogLy9idXR0b24gb3IgLy9pbnB1dFtAaWQ9InVzZXJuYW1lIl0uJ30sCiAgICAgIHt2YWx1ZTonbGlua1RleHQnLGxhYmVsOidCeS5MSU5LX1RFWFQnLHNhbXBsZTonT3BlbiBleGFtcGxlIGxpbmsnLGhpbnQ6J0VudGVyIHRoZSBjb21wbGV0ZSB2aXNpYmxlIGxpbmsgdGV4dC4nfSwKICAgICAge3ZhbHVlOidwYXJ0aWFsTGlua1RleHQnLGxhYmVsOidCeS5QQVJUSUFMX0xJTktfVEVYVCcsc2FtcGxlOidleGFtcGxlJyxoaW50OidFbnRlciBwYXJ0IG9mIHRoZSB2aXNpYmxlIGxpbmsgdGV4dC4nfQogICAgXQogIH07CgogIGZ1bmN0aW9uIHVwZGF0ZUZyYW1ld29ya09wdGlvbnMoKXsKICAgIGNvbnN0IGZyYW1ld29yaz1mcmFtZXdvcmtFbC52YWx1ZTsKICAgIGNvbnN0IG9wdGlvbnM9bG9jYXRvck9wdGlvbnNbZnJhbWV3b3JrXTsKICAgIHR5cGVFbC5yZXBsYWNlQ2hpbGRyZW4oKTsKICAgIG9wdGlvbnMuZm9yRWFjaChvcHRpb249PnsKICAgICAgY29uc3QgaXRlbT1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCdvcHRpb24nKTsKICAgICAgaXRlbS52YWx1ZT1vcHRpb24udmFsdWU7IGl0ZW0udGV4dENvbnRlbnQ9b3B0aW9uLmxhYmVsOyB0eXBlRWwuYXBwZW5kQ2hpbGQoaXRlbSk7CiAgICB9KTsKICAgIHVwZGF0ZUxvY2F0b3JIZWxwKCk7CiAgfQogIGZ1bmN0aW9uIHVwZGF0ZUxvY2F0b3JIZWxwKCl7CiAgICBjb25zdCBvcHRpb249bG9jYXRvck9wdGlvbnNbZnJhbWV3b3JrRWwudmFsdWVdLmZpbmQoaXRlbT0+aXRlbS52YWx1ZT09PXR5cGVFbC52YWx1ZSk7CiAgICBpZihoZWxwRWwpIGhlbHBFbC50ZXh0Q29udGVudD1vcHRpb24gPyBvcHRpb24uaGludCA6ICcnOwogICAgY29uc3QgaW5wdXQ9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2xvY2F0b3JRdWVyeScpOwogICAgaWYoaW5wdXQgJiYgb3B0aW9uKSBpbnB1dC5wbGFjZWhvbGRlcj0nRW50ZXIgdmFsdWUgZm9yICcrb3B0aW9uLmxhYmVsKycgKGV4YW1wbGU6ICcrb3B0aW9uLnNhbXBsZSsnKSc7CiAgfQogIGZyYW1ld29ya0VsLmFkZEV2ZW50TGlzdGVuZXIoJ2NoYW5nZScsKCk9Pnt1cGRhdGVGcmFtZXdvcmtPcHRpb25zKCk7Y2xlYXJDdXJyZW50UmVzdWx0cygpO30pOwogIHR5cGVFbC5hZGRFdmVudExpc3RlbmVyKCdjaGFuZ2UnLCgpPT57dXBkYXRlTG9jYXRvckhlbHAoKTtjbGVhckN1cnJlbnRSZXN1bHRzKCk7fSk7CiAgZnVuY3Rpb24gY2xlYXJDdXJyZW50UmVzdWx0cygpewogICAgY2xlYXJIaWdobGlnaHQoKTsKICAgIHJlc3VsdHNFbC5yZXBsYWNlQ2hpbGRyZW4oKTsKICAgIGVycm9yRWwudGV4dENvbnRlbnQ9Jyc7CiAgICBzdW1tYXJ5RWwudGV4dENvbnRlbnQ9J0VudGVyIGEgbG9jYXRvciBhbmQgc2VsZWN0IENoZWNrIGxvY2F0b3IgdG8gc2VlIG1hdGNoaW5nIGVsZW1lbnRzLic7CiAgfQogIGNvbnN0IHF1ZXJ5RWw9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2xvY2F0b3JRdWVyeScpOwogIGNvbnN0IHN1bW1hcnlFbD1kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbG9jYXRvckNoZWNrU3VtbWFyeScpOwogIGNvbnN0IGVycm9yRWw9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2xvY2F0b3JDaGVja0Vycm9yJyk7CiAgY29uc3QgcmVzdWx0c0VsPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdsb2NhdG9yQ2hlY2tSZXN1bHRzJyk7CiAgbGV0IGxhc3RNYXRjaGVzPVtdOwogIGxldCBoaWdobGlnaHRlZD1udWxsOwoKICB1cGRhdGVGcmFtZXdvcmtPcHRpb25zKCk7CgogIGZ1bmN0aW9uIHBhZ2VUaXRsZShwYW5lbCl7CiAgICBjb25zdCBoZWFkaW5nPXBhbmVsLnF1ZXJ5U2VsZWN0b3IoJzpzY29wZSA+IGgyJyk7CiAgICByZXR1cm4gaGVhZGluZyA/IGhlYWRpbmcudGV4dENvbnRlbnQudHJpbSgpIDogcGFuZWwuaWQ7CiAgfQogIGZ1bmN0aW9uIGNsZWFySGlnaGxpZ2h0KCl7CiAgICBpZihoaWdobGlnaHRlZCl7aGlnaGxpZ2h0ZWQuY2xhc3NMaXN0LnJlbW92ZSgnbG9jYXRvci1oaWdobGlnaHQnKTtoaWdobGlnaHRlZD1udWxsO30KICB9CiAgZnVuY3Rpb24gZ2V0UGFnZXMoKXsKICAgIGNvbnN0IHNjb3BlPXNjb3BlRWwudmFsdWU7CiAgICByZXR1cm4gWy4uLmRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJ21haW4gPiAucGFuZWwnKV0uZmlsdGVyKHBhbmVsPT5zY29wZT09PSdhbGwnfHxwYW5lbC5pZD09PXNjb3BlKTsKICB9CiAgZnVuY3Rpb24gbm9ybWFsaXplZCh2YWx1ZSl7cmV0dXJuICh2YWx1ZXx8JycpLnJlcGxhY2UoL1xzKy9nLCcgJykudHJpbSgpLnRvTG9jYWxlTG93ZXJDYXNlKCk7fQogIGZ1bmN0aW9uIGFjY2Vzc2libGVOYW1lKGVsKXsKICAgIGNvbnN0IGFyaWE9ZWwuZ2V0QXR0cmlidXRlKCdhcmlhLWxhYmVsJyk7CiAgICBpZihhcmlhKSByZXR1cm4gYXJpYTsKICAgIGNvbnN0IGxhYmVsbGVkQnk9ZWwuZ2V0QXR0cmlidXRlKCdhcmlhLWxhYmVsbGVkYnknKTsKICAgIGlmKGxhYmVsbGVkQnkpewogICAgICBjb25zdCB0ZXh0PWxhYmVsbGVkQnkuc3BsaXQoL1xzKy8pLm1hcChpZD0+ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoaWQpPy50ZXh0Q29udGVudHx8JycpLmpvaW4oJyAnKTsKICAgICAgaWYodGV4dC50cmltKCkpIHJldHVybiB0ZXh0OwogICAgfQogICAgaWYoZWwubGFiZWxzICYmIGVsLmxhYmVscy5sZW5ndGgpIHJldHVybiBbLi4uZWwubGFiZWxzXS5tYXAobGFiZWw9PmxhYmVsLnRleHRDb250ZW50KS5qb2luKCcgJyk7CiAgICBpZihlbC5nZXRBdHRyaWJ1dGUoJ2FsdCcpKSByZXR1cm4gZWwuZ2V0QXR0cmlidXRlKCdhbHQnKTsKICAgIGlmKGVsLmdldEF0dHJpYnV0ZSgndGl0bGUnKSkgcmV0dXJuIGVsLmdldEF0dHJpYnV0ZSgndGl0bGUnKTsKICAgIGlmKGVsLnZhbHVlKSByZXR1cm4gZWwudmFsdWU7CiAgICByZXR1cm4gZWwuaW5uZXJUZXh0IHx8IGVsLnRleHRDb250ZW50IHx8ICcnOwogIH0KICBmdW5jdGlvbiBpbXBsaWNpdFJvbGUoZWwpewogICAgY29uc3QgdGFnPWVsLnRhZ05hbWUudG9Mb3dlckNhc2UoKTsKICAgIGNvbnN0IHR5cGU9KGVsLmdldEF0dHJpYnV0ZSgndHlwZScpfHwnJykudG9Mb3dlckNhc2UoKTsKICAgIGlmKGVsLmhhc0F0dHJpYnV0ZSgnaGlkZGVuJykgfHwgZWwuZ2V0QXR0cmlidXRlKCdhcmlhLWhpZGRlbicpPT09J3RydWUnKSByZXR1cm4gbnVsbDsKICAgIGlmKGVsLmdldEF0dHJpYnV0ZSgncm9sZScpKSByZXR1cm4gZWwuZ2V0QXR0cmlidXRlKCdyb2xlJykuc3BsaXQoL1xzKy8pWzBdOwogICAgaWYodGFnPT09J2J1dHRvbicpIHJldHVybiAnYnV0dG9uJzsKICAgIGlmKHRhZz09PSdhJyAmJiBlbC5oYXNBdHRyaWJ1dGUoJ2hyZWYnKSkgcmV0dXJuICdsaW5rJzsKICAgIGlmKHRhZz09PSd0ZXh0YXJlYScpIHJldHVybiAndGV4dGJveCc7CiAgICBpZih0YWc9PT0nc2VsZWN0JykgcmV0dXJuIGVsLm11bHRpcGxlPydsaXN0Ym94JzonY29tYm9ib3gnOwogICAgaWYodGFnPT09J29wdGlvbicpIHJldHVybiAnb3B0aW9uJzsKICAgIGlmKHRhZz09PSdpbWcnKSByZXR1cm4gJ2ltZyc7CiAgICBpZigvXmhbMS02XSQvLnRlc3QodGFnKSkgcmV0dXJuICdoZWFkaW5nJzsKICAgIGlmKHRhZz09PSdpbnB1dCcpewogICAgICBpZih0eXBlPT09J2NoZWNrYm94JykgcmV0dXJuICdjaGVja2JveCc7CiAgICAgIGlmKHR5cGU9PT0ncmFkaW8nKSByZXR1cm4gJ3JhZGlvJzsKICAgICAgaWYoWydidXR0b24nLCdzdWJtaXQnLCdyZXNldCddLmluY2x1ZGVzKHR5cGUpKSByZXR1cm4gJ2J1dHRvbic7CiAgICAgIGlmKHR5cGU9PT0nc2VhcmNoJykgcmV0dXJuICdzZWFyY2hib3gnOwogICAgICBpZih0eXBlPT09J2hpZGRlbicpIHJldHVybiBudWxsOwogICAgICByZXR1cm4gJ3RleHRib3gnOwogICAgfQogICAgaWYodGFnPT09J3VsJ3x8dGFnPT09J29sJykgcmV0dXJuICdsaXN0JzsKICAgIGlmKHRhZz09PSdsaScpIHJldHVybiAnbGlzdGl0ZW0nOwogICAgaWYodGFnPT09J3RhYmxlJykgcmV0dXJuICd0YWJsZSc7CiAgICBpZih0YWc9PT0ndHInKSByZXR1cm4gJ3Jvdyc7CiAgICBpZih0YWc9PT0ndGgnKSByZXR1cm4gJ2NvbHVtbmhlYWRlcic7CiAgICBpZih0YWc9PT0ndGQnKSByZXR1cm4gJ2NlbGwnOwogICAgcmV0dXJuIG51bGw7CiAgfQogIGZ1bmN0aW9uIGZpbmRNYXRjaGVzKHR5cGUscXVlcnkpewogICAgY29uc3QgbWF0Y2hlcz1bXTsKICAgIGNvbnN0IHBhZ2VzPWdldFBhZ2VzKCk7CiAgICBwYWdlcy5mb3JFYWNoKHBhbmVsPT57CiAgICAgIGxldCBlbGVtZW50cz1bXTsKICAgICAgY29uc3QgYWxsPVsuLi5wYW5lbC5xdWVyeVNlbGVjdG9yQWxsKCcqJyldOwogICAgICBpZih0eXBlPT09J2NzcycpewogICAgICAgIGVsZW1lbnRzPVsuLi5wYW5lbC5xdWVyeVNlbGVjdG9yQWxsKHF1ZXJ5KV07CiAgICAgIH1lbHNlIGlmKHR5cGU9PT0neHBhdGgnKXsKICAgICAgICBjb25zdCBzbmFwc2hvdD1kb2N1bWVudC5ldmFsdWF0ZShxdWVyeSxwYW5lbCxudWxsLFhQYXRoUmVzdWx0Lk9SREVSRURfTk9ERV9TTkFQU0hPVF9UWVBFLG51bGwpOwogICAgICAgIGZvcihsZXQgaT0wO2k8c25hcHNob3Quc25hcHNob3RMZW5ndGg7aSsrKXsKICAgICAgICAgIGNvbnN0IG5vZGU9c25hcHNob3Quc25hcHNob3RJdGVtKGkpOwogICAgICAgICAgaWYobm9kZSAmJiBub2RlLm5vZGVUeXBlPT09Tm9kZS5FTEVNRU5UX05PREUpIGVsZW1lbnRzLnB1c2gobm9kZSk7CiAgICAgICAgfQogICAgICB9ZWxzZSBpZih0eXBlPT09J2lkJyl7CiAgICAgICAgZWxlbWVudHM9YWxsLmZpbHRlcihlbD0+ZWwuaWQ9PT1xdWVyeSk7CiAgICAgIH1lbHNlIGlmKHR5cGU9PT0nbmFtZScpewogICAgICAgIGVsZW1lbnRzPWFsbC5maWx0ZXIoZWw9PmVsLmdldEF0dHJpYnV0ZSgnbmFtZScpPT09cXVlcnkpOwogICAgICB9ZWxzZSBpZih0eXBlPT09J3RhZycpewogICAgICAgIGVsZW1lbnRzPVsuLi5wYW5lbC5nZXRFbGVtZW50c0J5VGFnTmFtZShxdWVyeSldOwogICAgICB9ZWxzZSBpZih0eXBlPT09J2xpbmtUZXh0Jyl7CiAgICAgICAgZWxlbWVudHM9Wy4uLnBhbmVsLnF1ZXJ5U2VsZWN0b3JBbGwoJ2EnKV0uZmlsdGVyKGVsPT4oZWwuaW5uZXJUZXh0fHxlbC50ZXh0Q29udGVudHx8JycpLnRyaW0oKT09PXF1ZXJ5KTsKICAgICAgfWVsc2UgaWYodHlwZT09PSdwYXJ0aWFsTGlua1RleHQnKXsKICAgICAgICBlbGVtZW50cz1bLi4ucGFuZWwucXVlcnlTZWxlY3RvckFsbCgnYScpXS5maWx0ZXIoZWw9PihlbC5pbm5lclRleHR8fGVsLnRleHRDb250ZW50fHwnJykuaW5jbHVkZXMocXVlcnkpKTsKICAgICAgfWVsc2UgaWYodHlwZT09PSdjbGFzcycpewogICAgICAgIGNvbnN0IGNsYXNzTmFtZT1xdWVyeS5yZXBsYWNlKC9eXC4vLCcnKS50cmltKCk7CiAgICAgICAgaWYoIWNsYXNzTmFtZSB8fCAvXHMvLnRlc3QoY2xhc3NOYW1lKSkgdGhyb3cgbmV3IEVycm9yKCdFbnRlciBvbmUgY2xhc3MgbmFtZSwgZm9yIGV4YW1wbGU6IGdyb3VwJyk7CiAgICAgICAgZWxlbWVudHM9Wy4uLnBhbmVsLmdldEVsZW1lbnRzQnlDbGFzc05hbWUoY2xhc3NOYW1lKV07CiAgICAgIH1lbHNlIGlmKHR5cGU9PT0ndGV4dCcpewogICAgICAgIGNvbnN0IG5lZWRsZT1ub3JtYWxpemVkKHF1ZXJ5KTsKICAgICAgICBlbGVtZW50cz1hbGwuZmlsdGVyKGVsPT5lbC5jaGlsZHJlbi5sZW5ndGg9PT0wICYmIG5vcm1hbGl6ZWQoZWwudGV4dENvbnRlbnQpLmluY2x1ZGVzKG5lZWRsZSkpOwogICAgICB9ZWxzZSBpZih0eXBlPT09J3JvbGUnKXsKICAgICAgICBjb25zdCBwYXJ0cz1xdWVyeS5zcGxpdCgnfCcpOwogICAgICAgIGNvbnN0IHdhbnRlZFJvbGU9bm9ybWFsaXplZChwYXJ0c1swXSk7CiAgICAgICAgY29uc3Qgd2FudGVkTmFtZT1ub3JtYWxpemVkKHBhcnRzLnNsaWNlKDEpLmpvaW4oJ3wnKSk7CiAgICAgICAgaWYoIXdhbnRlZFJvbGUpIHRocm93IG5ldyBFcnJvcignRW50ZXIgYSByb2xlLCBmb3IgZXhhbXBsZTogYnV0dG9ufFN1Ym1pdCcpOwogICAgICAgIGNvbnN0IGtub3duPVsnYnV0dG9uJywnbGluaycsJ3RleHRib3gnLCdjaGVja2JveCcsJ3JhZGlvJywnY29tYm9ib3gnLCdsaXN0Ym94Jywnb3B0aW9uJywnaGVhZGluZycsJ2ltZycsJ3NlYXJjaGJveCcsJ2xpc3QnLCdsaXN0aXRlbScsJ3RhYmxlJywncm93JywnY29sdW1uaGVhZGVyJywnY2VsbCddOwogICAgICAgIGlmKCFrbm93bi5pbmNsdWRlcyh3YW50ZWRSb2xlKSkgdGhyb3cgbmV3IEVycm9yKCdSb2xlIG5vdCByZWNvZ25pc2VkIGJ5IHRoaXMgY2hlY2tlci4gVHJ5IGJ1dHRvbiwgbGluaywgdGV4dGJveCwgY2hlY2tib3gsIHJhZGlvLCBoZWFkaW5nLCBvciBjb21ib2JveC4nKTsKICAgICAgICBlbGVtZW50cz1hbGwuZmlsdGVyKGVsPT5pbXBsaWNpdFJvbGUoZWwpPT09d2FudGVkUm9sZSAmJiAoIXdhbnRlZE5hbWUgfHwgbm9ybWFsaXplZChhY2Nlc3NpYmxlTmFtZShlbCkpLmluY2x1ZGVzKHdhbnRlZE5hbWUpKSk7CiAgICAgIH1lbHNlIGlmKHR5cGU9PT0nbGFiZWwnKXsKICAgICAgICBjb25zdCBuZWVkbGU9bm9ybWFsaXplZChxdWVyeSk7CiAgICAgICAgZWxlbWVudHM9YWxsLmZpbHRlcihlbD0+ewogICAgICAgICAgaWYoIVsnSU5QVVQnLCdURVhUQVJFQScsJ1NFTEVDVCddLmluY2x1ZGVzKGVsLnRhZ05hbWUpKSByZXR1cm4gZmFsc2U7CiAgICAgICAgICBjb25zdCBuYW1lcz1bLi4uKGVsLmxhYmVsc3x8W10pXS5tYXAobGFiZWw9Pm5vcm1hbGl6ZWQobGFiZWwudGV4dENvbnRlbnQpKTsKICAgICAgICAgIGNvbnN0IGFyaWE9bm9ybWFsaXplZChlbC5nZXRBdHRyaWJ1dGUoJ2FyaWEtbGFiZWwnKSk7CiAgICAgICAgICByZXR1cm4gbmFtZXMuc29tZShuYW1lPT5uYW1lLmluY2x1ZGVzKG5lZWRsZSkpIHx8IGFyaWEuaW5jbHVkZXMobmVlZGxlKTsKICAgICAgICB9KTsKICAgICAgfWVsc2UgaWYodHlwZT09PSdwbGFjZWhvbGRlcicpewogICAgICAgIGNvbnN0IG5lZWRsZT1ub3JtYWxpemVkKHF1ZXJ5KTsKICAgICAgICBlbGVtZW50cz1hbGwuZmlsdGVyKGVsPT5lbC5oYXNBdHRyaWJ1dGUoJ3BsYWNlaG9sZGVyJykgJiYgbm9ybWFsaXplZChlbC5nZXRBdHRyaWJ1dGUoJ3BsYWNlaG9sZGVyJykpLmluY2x1ZGVzKG5lZWRsZSkpOwogICAgICB9ZWxzZSBpZih0eXBlPT09J3Rlc3RpZCcpewogICAgICAgIGVsZW1lbnRzPWFsbC5maWx0ZXIoZWw9PmVsLmdldEF0dHJpYnV0ZSgnZGF0YS10ZXN0aWQnKT09PXF1ZXJ5KTsKICAgICAgfWVsc2UgaWYodHlwZT09PSdhbHQnKXsKICAgICAgICBjb25zdCBuZWVkbGU9bm9ybWFsaXplZChxdWVyeSk7CiAgICAgICAgZWxlbWVudHM9YWxsLmZpbHRlcihlbD0+ZWwuaGFzQXR0cmlidXRlKCdhbHQnKSAmJiBub3JtYWxpemVkKGVsLmdldEF0dHJpYnV0ZSgnYWx0JykpLmluY2x1ZGVzKG5lZWRsZSkpOwogICAgICB9ZWxzZSBpZih0eXBlPT09J3RpdGxlJyl7CiAgICAgICAgY29uc3QgbmVlZGxlPW5vcm1hbGl6ZWQocXVlcnkpOwogICAgICAgIGVsZW1lbnRzPWFsbC5maWx0ZXIoZWw9PmVsLmhhc0F0dHJpYnV0ZSgndGl0bGUnKSAmJiBub3JtYWxpemVkKGVsLmdldEF0dHJpYnV0ZSgndGl0bGUnKSkuaW5jbHVkZXMobmVlZGxlKSk7CiAgICAgIH0KICAgICAgZWxlbWVudHMuZm9yRWFjaChlbD0+bWF0Y2hlcy5wdXNoKHtlbCxwYW5lbH0pKTsKICAgIH0pOwogICAgcmV0dXJuIG1hdGNoZXM7CiAgfQogIGZ1bmN0aW9uIHJ1bkNoZWNrKCl7CiAgICBjbGVhckhpZ2hsaWdodCgpOwogICAgZXJyb3JFbC50ZXh0Q29udGVudD0nJzsKICAgIHJlc3VsdHNFbC5yZXBsYWNlQ2hpbGRyZW4oKTsKICAgIGNvbnN0IHR5cGU9dHlwZUVsLnZhbHVlOwogICAgY29uc3QgcXVlcnk9cXVlcnlFbC52YWx1ZS50cmltKCk7CiAgICBpZighcXVlcnkpewogICAgICBzdW1tYXJ5RWwudGV4dENvbnRlbnQ9J0VudGVyIGEgbG9jYXRvciB2YWx1ZSBhYm92ZSwgdGhlbiBjbGljayBWYWxpZGF0ZSBMb2NhdG9yLic7CiAgICAgIGVycm9yRWwudGV4dENvbnRlbnQ9Jyc7CiAgICAgIHF1ZXJ5RWwuZm9jdXMoKTsKICAgICAgcmV0dXJuOwogICAgfQogICAgdHJ5ewogICAgICBsYXN0TWF0Y2hlcz1maW5kTWF0Y2hlcyh0eXBlLHF1ZXJ5KTsKICAgICAgc3VtbWFyeUVsLnRleHRDb250ZW50PWxhc3RNYXRjaGVzLmxlbmd0aAogICAgICAgID8gYEZvdW5kICR7bGFzdE1hdGNoZXMubGVuZ3RofSBtYXRjaGluZyBlbGVtZW50JHtsYXN0TWF0Y2hlcy5sZW5ndGg9PT0xPycnOidzJ30gaW4gJHtzY29wZUVsLnZhbHVlPT09J2FsbCc/J2FsbCBwcmFjdGljZSBwYWdlcyc6c2NvcGVFbC5vcHRpb25zW3Njb3BlRWwuc2VsZWN0ZWRJbmRleF0udGV4dH0uYAogICAgICAgIDogJ05vIG1hdGNoaW5nIGVsZW1lbnRzIGZvdW5kLiBDaGVjayB5b3VyIGxvY2F0b3Igb3IgY2hhbmdlIHRoZSBzZWFyY2ggc2NvcGUuJzsKICAgICAgaWYoIWxhc3RNYXRjaGVzLmxlbmd0aCl7CiAgICAgICAgcmVzdWx0c0VsLmlubmVySFRNTD0nPGRpdiBjbGFzcz0ibG9jYXRvci1yZXN1bHQtZW1wdHkiPk5vIGVsZW1lbnRzIG1hdGNoZWQgdGhpcyBsb2NhdG9yLiBUcnkgb25lIG9mIHRoZSBleGFtcGxlcyBhYm92ZS48L2Rpdj4nOwogICAgICAgIHJldHVybjsKICAgICAgfQogICAgICBsYXN0TWF0Y2hlcy5mb3JFYWNoKChtYXRjaCxpbmRleCk9PnsKICAgICAgICBjb25zdCBlbD1tYXRjaC5lbDsKICAgICAgICBjb25zdCByb3c9ZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7CiAgICAgICAgcm93LmNsYXNzTmFtZT0nbG9jYXRvci1yZXN1bHQtaXRlbSc7CiAgICAgICAgY29uc3QgbWFpbj1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCdkaXYnKTsKICAgICAgICBtYWluLmNsYXNzTmFtZT0nbG9jYXRvci1yZXN1bHQtbWFpbic7CiAgICAgICAgY29uc3QgdGl0bGU9ZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7CiAgICAgICAgdGl0bGUuY2xhc3NOYW1lPSdsb2NhdG9yLXJlc3VsdC10aXRsZSc7CiAgICAgICAgY29uc3QgdGFnPWVsLnRhZ05hbWUudG9Mb3dlckNhc2UoKTsKICAgICAgICBjb25zdCB0ZXh0PShlbC5pbm5lclRleHR8fGVsLmdldEF0dHJpYnV0ZSgnYXJpYS1sYWJlbCcpfHxlbC5nZXRBdHRyaWJ1dGUoJ3BsYWNlaG9sZGVyJyl8fCcnKS50cmltKCkucmVwbGFjZSgvXHMrL2csJyAnKS5zbGljZSgwLDEwMCk7CiAgICAgICAgdGl0bGUudGV4dENvbnRlbnQ9YCR7aW5kZXgrMX0uIDwke3RhZ30+JHt0ZXh0Pycg4oCUICcrdGV4dDonJ31gOwogICAgICAgIGNvbnN0IG1ldGE9ZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7CiAgICAgICAgbWV0YS5jbGFzc05hbWU9J2xvY2F0b3ItcmVzdWx0LW1ldGEnOwogICAgICAgIG1ldGEudGV4dENvbnRlbnQ9YFBhZ2U6ICR7cGFnZVRpdGxlKG1hdGNoLnBhbmVsKX0gwrcgaWQ6ICR7ZWwuaWR8fCfigJQnfSDCtyBjbGFzczogJHt0eXBlb2YgZWwuY2xhc3NOYW1lPT09J3N0cmluZyc/ZWwuY2xhc3NOYW1lOifigJQnfWA7CiAgICAgICAgY29uc3Qgb3Blbj1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCdidXR0b24nKTsKICAgICAgICBvcGVuLnR5cGU9J2J1dHRvbic7CiAgICAgICAgb3Blbi50ZXh0Q29udGVudD0nVmlldyBlbGVtZW50JzsKICAgICAgICBvcGVuLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywoKT0+ewogICAgICAgICAgc2hvd1ByYWN0aWNlUGFnZShtYXRjaC5wYW5lbC5pZCk7CiAgICAgICAgICBjbGVhckhpZ2hsaWdodCgpOwogICAgICAgICAgbWF0Y2guZWwuY2xhc3NMaXN0LmFkZCgnbG9jYXRvci1oaWdobGlnaHQnKTsKICAgICAgICAgIGhpZ2hsaWdodGVkPW1hdGNoLmVsOwogICAgICAgICAgbWF0Y2guZWwuc2Nyb2xsSW50b1ZpZXcoe2JlaGF2aW9yOidzbW9vdGgnLGJsb2NrOidjZW50ZXInfSk7CiAgICAgICAgICBzZXRUaW1lb3V0KCgpPT57aWYoaGlnaGxpZ2h0ZWQ9PT1tYXRjaC5lbCljbGVhckhpZ2hsaWdodCgpO30sMzUwMCk7CiAgICAgICAgfSk7CiAgICAgICAgbWFpbi5hcHBlbmQodGl0bGUsbWV0YSk7CiAgICAgICAgcm93LmFwcGVuZChtYWluLG9wZW4pOwogICAgICAgIHJlc3VsdHNFbC5hcHBlbmQocm93KTsKICAgICAgfSk7CiAgICB9Y2F0Y2goZXJyb3IpewogICAgICBsYXN0TWF0Y2hlcz1bXTsKICAgICAgc3VtbWFyeUVsLnRleHRDb250ZW50PSdMb2NhdG9yIGNvdWxkIG5vdCBiZSBldmFsdWF0ZWQuJzsKICAgICAgZXJyb3JFbC50ZXh0Q29udGVudD1lcnJvciBpbnN0YW5jZW9mIEVycm9yP2Vycm9yLm1lc3NhZ2U6U3RyaW5nKGVycm9yKTsKICAgIH0KICB9CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3J1bkxvY2F0b3JDaGVjaycpLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJyxydW5DaGVjayk7CiAgcXVlcnlFbC5hZGRFdmVudExpc3RlbmVyKCdrZXlkb3duJyxldmVudD0+e2lmKGV2ZW50LmtleT09PSdFbnRlcicpcnVuQ2hlY2soKTt9KTsKICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnY2xlYXJMb2NhdG9yQ2hlY2snKS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsKCk9PnsKICAgIGNsZWFySGlnaGxpZ2h0KCk7cXVlcnlFbC52YWx1ZT0nJztyZXN1bHRzRWwucmVwbGFjZUNoaWxkcmVuKCk7ZXJyb3JFbC50ZXh0Q29udGVudD0nJzsKICAgIHN1bW1hcnlFbC50ZXh0Q29udGVudD0nRW50ZXIgYSBsb2NhdG9yIGFuZCBzZWxlY3QgQ2hlY2sgbG9jYXRvciB0byBzZWUgbWF0Y2hpbmcgZWxlbWVudHMuJzsKICAgIHF1ZXJ5RWwuZm9jdXMoKTsKICB9KTsKfSkoKTsKCgpmdW5jdGlvbiBzaG93UHJhY3RpY2VQYWdlKHRhYklkLCBvcHRpb25zPXt9KXsKICBjb25zdCB0YXJnZXQ9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQodGFiSWQpOwogIGlmKCF0YXJnZXQgfHwgIXRhcmdldC5jbGFzc0xpc3QuY29udGFpbnMoJ3BhbmVsJykpIHJldHVybjsKICBkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcjbWFpbk5hdmlnYXRpb24gYnV0dG9uW2RhdGEtdGFiXScpLmZvckVhY2goYj0+Yi5jbGFzc0xpc3QudG9nZ2xlKCdhY3RpdmUnLGIuZGF0YXNldC50YWI9PT10YWJJZCkpOwogIGRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJy5wYW5lbCcpLmZvckVhY2gocGFuZWw9PnBhbmVsLmNsYXNzTGlzdC50b2dnbGUoJ2FjdGl2ZScscGFuZWwuaWQ9PT10YWJJZCkpOwogIHRyeSB7IHNlc3Npb25TdG9yYWdlLnNldEl0ZW0oJ3FhUG9ydGFsQ3VycmVudFBhbmVsJyx0YWJJZCk7IH0gY2F0Y2goZSkge30KICBpZihvcHRpb25zLmFkZEhpc3RvcnkhPT1mYWxzZSl7CiAgICBjb25zdCBuZXh0VXJsPScjJytlbmNvZGVVUklDb21wb25lbnQodGFiSWQpOwogICAgaWYod2luZG93LmxvY2F0aW9uLmhhc2ghPT1uZXh0VXJsKXsKICAgICAgd2luZG93Lmhpc3RvcnkucHVzaFN0YXRlKHtwcmFjdGljZVBhbmVsOnRhYklkfSwnJyxuZXh0VXJsKTsKICAgIH0KICB9CiAgdXBkYXRlQnJvd3Nlck5hdmlnYXRpb25TdGF0dXMoKTsKICB3aW5kb3cuc2Nyb2xsVG8oe3RvcDowLGJlaGF2aW9yOidzbW9vdGgnfSk7Cn0KCmZ1bmN0aW9uIHVwZGF0ZUJyb3dzZXJOYXZpZ2F0aW9uU3RhdHVzKCl7CiAgY29uc3QgYWN0aXZlUGFuZWw9ZG9jdW1lbnQucXVlcnlTZWxlY3RvcignLnBhbmVsLmFjdGl2ZScpOwogIGNvbnN0IHN0YXR1cz1kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnYnJvd3Nlck5hdmlnYXRpb25TdGF0dXMnKTsKICBpZighc3RhdHVzIHx8ICFhY3RpdmVQYW5lbCkgcmV0dXJuOwogIGNvbnN0IGhlYWRpbmc9YWN0aXZlUGFuZWwucXVlcnlTZWxlY3RvcignaDInKTsKICBjb25zdCBuYXZCdXR0b249ZG9jdW1lbnQucXVlcnlTZWxlY3RvcignI21haW5OYXZpZ2F0aW9uIGJ1dHRvbltkYXRhLXRhYj0iJythY3RpdmVQYW5lbC5pZCsnIl0nKTsKICBzdGF0dXMudGV4dENvbnRlbnQ9J0N1cnJlbnQgcHJhY3RpY2UgcGFnZTogJysobmF2QnV0dG9uP25hdkJ1dHRvbi50ZXh0Q29udGVudC50cmltKCk6KGhlYWRpbmc/aGVhZGluZy50ZXh0Q29udGVudC50cmltKCk6YWN0aXZlUGFuZWwuaWQpKTsKfQoKd2luZG93LmFkZEV2ZW50TGlzdGVuZXIoJ3BvcHN0YXRlJywoKT0+ewogIGNvbnN0IGhhc2hUYWI9ZGVjb2RlVVJJQ29tcG9uZW50KHdpbmRvdy5sb2NhdGlvbi5oYXNoLnJlcGxhY2UoL14jLywnJykpOyAKICBjb25zdCB0YXJnZXQ9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoaGFzaFRhYik7CiAgaWYodGFyZ2V0ICYmIHRhcmdldC5jbGFzc0xpc3QuY29udGFpbnMoJ3BhbmVsJykpIHNob3dQcmFjdGljZVBhZ2UoaGFzaFRhYix7YWRkSGlzdG9yeTpmYWxzZX0pOwp9KTsKZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2xvZ2luRm9ybScpLmFkZEV2ZW50TGlzdGVuZXIoJ3N1Ym1pdCcsZXZlbnQ9PnsKICBldmVudC5wcmV2ZW50RGVmYXVsdCgpOwogIGNvbnN0IHVzZXJuYW1lPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdsb2dpblVzZXJuYW1lJykudmFsdWUudHJpbSgpOwogIGNvbnN0IHBhc3N3b3JkPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdsb2dpblBhc3N3b3JkJykudmFsdWU7CiAgaWYodXNlcm5hbWU9PT0nYWRtaW4nICYmIHBhc3N3b3JkPT09J2FkbWluMTIzJyl7CiAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbG9naW5FcnJvcicpLnRleHRDb250ZW50PScnOwogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2xvZ2luU2NyZWVuJykuc3R5bGUuZGlzcGxheT0nbm9uZSc7CiAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnYXBwU2hlbGwnKS5zdHlsZS5kaXNwbGF5PSdibG9jayc7CiAgICBzaG93UHJhY3RpY2VQYWdlKCdkYXNoYm9hcmQnKTsKICAgIC8vIEtlZXAgdGhlIGRlbW8gbG9naW4gYWN0aXZlIGFjcm9zcyByZWZyZXNoZXMgaW4gdGhpcyBicm93c2VyIHRhYi4KICAgIC8vICJSZW1lbWJlciBtZSIgZXh0ZW5kcyB0aGUgZGVtbyBzZXNzaW9uIGFjcm9zcyBicm93c2VyIHJlc3RhcnRzLgogICAgdHJ5IHsKICAgICAgc2Vzc2lvblN0b3JhZ2Uuc2V0SXRlbSgncWFQb3J0YWxTZXNzaW9uJywnYWRtaW4nKTsKICAgICAgaWYoZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3JlbWVtYmVyTWUnKS5jaGVja2VkKSBsb2NhbFN0b3JhZ2Uuc2V0SXRlbSgncWFQb3J0YWxSZW1lbWJlcicsJ2FkbWluJyk7CiAgICAgIGVsc2UgbG9jYWxTdG9yYWdlLnJlbW92ZUl0ZW0oJ3FhUG9ydGFsUmVtZW1iZXInKTsKICAgIH0gY2F0Y2goZSkge30KICB9IGVsc2UgewogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2xvZ2luRXJyb3InKS50ZXh0Q29udGVudD0nSW5jb3JyZWN0IHVzZXJuYW1lIG9yIHBhc3N3b3JkLiBQbGVhc2UgdHJ5IGFnYWluLic7CiAgfQp9KTsKZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3ByYWN0aWNlUmVsb2FkQnV0dG9uJyk/LmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywoKT0+ewogIGNvbnN0IHN0YXR1cz1kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnYnJvd3Nlck5hdmlnYXRpb25TdGF0dXMnKTsKICBpZihzdGF0dXMpIHN0YXR1cy50ZXh0Q29udGVudD0nUmVmcmVzaGluZyB0aGlzIHByYWN0aWNlIHBhZ2XigKYnOwogIHdpbmRvdy5sb2NhdGlvbi5yZWxvYWQoKTsKfSk7CmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdwcmFjdGljZUdvQmFja0J1dHRvbicpPy5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsKCk9PnsKICBpZih3aW5kb3cuaGlzdG9yeS5sZW5ndGg+MSkgd2luZG93Lmhpc3RvcnkuYmFjaygpOwogIGVsc2UgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2Jyb3dzZXJOYXZpZ2F0aW9uU3RhdHVzJykudGV4dENvbnRlbnQ9J05vIHByZXZpb3VzIHByYWN0aWNlIHBhZ2UgaW4gdGhpcyB0YWIgaGlzdG9yeS4gT3BlbiBhbm90aGVyIHByYWN0aWNlIHBhZ2UgZmlyc3QuJzsKfSk7CmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdwcmFjdGljZUdvRm9yd2FyZEJ1dHRvbicpPy5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsKCk9PnsKICB3aW5kb3cuaGlzdG9yeS5mb3J3YXJkKCk7Cn0pOwoKZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2xvZ291dEJ1dHRvbicpLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywoKT0+ewogIHRyeSB7CiAgICBsb2NhbFN0b3JhZ2UucmVtb3ZlSXRlbSgncWFQb3J0YWxSZW1lbWJlcicpOwogICAgc2Vzc2lvblN0b3JhZ2UucmVtb3ZlSXRlbSgncWFQb3J0YWxTZXNzaW9uJyk7CiAgfSBjYXRjaChlKSB7fQogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdhcHBTaGVsbCcpLnN0eWxlLmRpc3BsYXk9J25vbmUnOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdsb2dpblNjcmVlbicpLnN0eWxlLmRpc3BsYXk9J2dyaWQnOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdsb2dpbkZvcm0nKS5yZXNldCgpOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdsb2dpbkVycm9yJykudGV4dENvbnRlbnQ9Jyc7Cn0pOwpkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcjbWFpbk5hdmlnYXRpb24gYnV0dG9uW2RhdGEtdGFiXScpLmZvckVhY2goYnV0dG9uPT57CiAgYnV0dG9uLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywoKT0+c2hvd1ByYWN0aWNlUGFnZShidXR0b24uZGF0YXNldC50YWIpKTsKfSk7CmRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJ1tkYXRhLWdvXScpLmZvckVhY2goYnV0dG9uPT5idXR0b24uYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCgpPT5zaG93UHJhY3RpY2VQYWdlKGJ1dHRvbi5kYXRhc2V0LmdvKSkpOwpsZXQgcmVtZW1iZXJlZFVzZXI9JycsIGFjdGl2ZVNlc3Npb249Jyc7CnRyeSB7CiAgcmVtZW1iZXJlZFVzZXI9bG9jYWxTdG9yYWdlLmdldEl0ZW0oJ3FhUG9ydGFsUmVtZW1iZXInKXx8Jyc7CiAgYWN0aXZlU2Vzc2lvbj1zZXNzaW9uU3RvcmFnZS5nZXRJdGVtKCdxYVBvcnRhbFNlc3Npb24nKXx8Jyc7Cn0gY2F0Y2goZSkge30KaWYocmVtZW1iZXJlZFVzZXI9PT0nYWRtaW4nIHx8IGFjdGl2ZVNlc3Npb249PT0nYWRtaW4nKXsKICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbG9naW5Vc2VybmFtZScpLnZhbHVlPSdhZG1pbic7CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3JlbWVtYmVyTWUnKS5jaGVja2VkPShyZW1lbWJlcmVkVXNlcj09PSdhZG1pbicpOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdsb2dpblNjcmVlbicpLnN0eWxlLmRpc3BsYXk9J25vbmUnOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdhcHBTaGVsbCcpLnN0eWxlLmRpc3BsYXk9J2Jsb2NrJzsKICBsZXQgbGFzdFBhbmVsPScnOwogIHRyeSB7IGxhc3RQYW5lbD1kZWNvZGVVUklDb21wb25lbnQod2luZG93LmxvY2F0aW9uLmhhc2gucmVwbGFjZSgvXiMvLCcnKSkgfHwgc2Vzc2lvblN0b3JhZ2UuZ2V0SXRlbSgncWFQb3J0YWxDdXJyZW50UGFuZWwnKSB8fCAnZGFzaGJvYXJkJzsgfSBjYXRjaChlKSB7IGxhc3RQYW5lbD0nZGFzaGJvYXJkJzsgfQogIGNvbnN0IHNhdmVkUGFuZWw9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQobGFzdFBhbmVsKTsKICBzaG93UHJhY3RpY2VQYWdlKHNhdmVkUGFuZWwgJiYgc2F2ZWRQYW5lbC5jbGFzc0xpc3QuY29udGFpbnMoJ3BhbmVsJykgPyBsYXN0UGFuZWwgOiAnZGFzaGJvYXJkJyx7YWRkSGlzdG9yeTpmYWxzZX0pOwp9CmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdzdGFuZGFsb25lU3VibWl0QnV0dG9uJyk/LmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywoKT0+ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2J1dHRvbk1lc3NhZ2UnKS50ZXh0Q29udGVudD0nU3VibWl0LXR5cGUgYnV0dG9uIGNsaWNrZWQnKTsKZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3NhbXBsZUZvcm0nKS5hZGRFdmVudExpc3RlbmVyKCdyZXNldCcsKCk9Pntkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnZm9ybVJlc3VsdCcpLnRleHRDb250ZW50PScnO30pOwpkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnc2FtcGxlRm9ybScpLmFkZEV2ZW50TGlzdGVuZXIoJ3N1Ym1pdCcsZT0+ewogIGUucHJldmVudERlZmF1bHQoKTsgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2Zvcm1SZXN1bHQnKS50ZXh0Q29udGVudD0nRm9ybSBzdWJtaXR0ZWQgc3VjY2Vzc2Z1bGx5JzsKfSk7CmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdjdXN0b21Ecm9wZG93bkJ1dHRvbicpLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywoKT0+ewogIGNvbnN0IG1lbnU9ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2N1c3RvbURyb3Bkb3duTWVudScpOyBtZW51LmNsYXNzTGlzdC50b2dnbGUoJ29wZW4nKTsKICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnY3VzdG9tRHJvcGRvd25CdXR0b24nKS5zZXRBdHRyaWJ1dGUoJ2FyaWEtZXhwYW5kZWQnLG1lbnUuY2xhc3NMaXN0LmNvbnRhaW5zKCdvcGVuJykpOwp9KTsKZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnI2N1c3RvbURyb3Bkb3duTWVudSBbcm9sZT1vcHRpb25dJykuZm9yRWFjaChvcHRpb249PnsKICBvcHRpb24uYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCgpPT57CiAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnY3VzdG9tRHJvcGRvd25SZXN1bHQnKS50ZXh0Q29udGVudD0nU2VsZWN0ZWQ6ICcrb3B0aW9uLmRhdGFzZXQudmFsdWU7CiAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnY3VzdG9tRHJvcGRvd25CdXR0b24nKS50ZXh0Q29udGVudD1vcHRpb24uZGF0YXNldC52YWx1ZSsnIOKWvic7CiAgICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnY3VzdG9tRHJvcGRvd25NZW51JykuY2xhc3NMaXN0LnJlbW92ZSgnb3BlbicpOwogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2N1c3RvbURyb3Bkb3duQnV0dG9uJykuc2V0QXR0cmlidXRlKCdhcmlhLWV4cGFuZGVkJywnZmFsc2UnKTsKICB9KTsKfSk7CmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdvcGVuRGlhbG9nQnV0dG9uJykuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCgpPT5kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnc2FtcGxlRGlhbG9nJykuc2hvd01vZGFsKCkpOwpkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnY2xvc2VEaWFsb2dCdXR0b24nKS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsKCk9PmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdzYW1wbGVEaWFsb2cnKS5jbG9zZSgpKTsKZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3NpbmdsZUZpbGUnKS5hZGRFdmVudExpc3RlbmVyKCdjaGFuZ2UnLGU9PmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd1cGxvYWRSZXN1bHQnKS50ZXh0Q29udGVudD1lLnRhcmdldC5maWxlcy5sZW5ndGg/J1NlbGVjdGVkOiAnK2UudGFyZ2V0LmZpbGVzWzBdLm5hbWU6JycpOwpkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbXVsdGlwbGVGaWxlcycpLmFkZEV2ZW50TGlzdGVuZXIoJ2NoYW5nZScsZT0+ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3VwbG9hZFJlc3VsdCcpLnRleHRDb250ZW50PSdTZWxlY3RlZCAnK2UudGFyZ2V0LmZpbGVzLmxlbmd0aCsnIGZpbGVzJyk7CmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdkb3dubG9hZEJ1dHRvbicpLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywoKT0+ewogIGNvbnN0IGJsb2I9bmV3IEJsb2IoWydIZWxsbyBmcm9tIHRoZSBQbGF5d3JpZ2h0IGRvd25sb2FkIHRlc3QuJ10se3R5cGU6J3RleHQvcGxhaW4nfSk7CiAgY29uc3QgdXJsPVVSTC5jcmVhdGVPYmplY3RVUkwoYmxvYik7IGNvbnN0IGE9ZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnYScpOwogIGEuaHJlZj11cmw7YS5kb3dubG9hZD0nZ2VuZXJhdGVkLXBsYXl3cmlnaHQtZmlsZS50eHQnO2EuY2xpY2soKTtVUkwucmV2b2tlT2JqZWN0VVJMKHVybCk7Cn0pOwpkb2N1bWVudC5xdWVyeVNlbGVjdG9yQWxsKCcucm93QWN0aW9uJykuZm9yRWFjaChidXR0b249PmJ1dHRvbi5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsKCk9PnsKICBjb25zdCByb3c9YnV0dG9uLmNsb3Nlc3QoJ3RyJyk7ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3RhYmxlUmVzdWx0JykudGV4dENvbnRlbnQ9J1NlbGVjdGVkIGVtcGxveWVlOiAnK3Jvdy5jZWxsc1sxXS50ZXh0Q29udGVudDsKfSkpOwpkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnc2hvd0hpZGVCdXR0b24nKS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsKCk9PnsKICBjb25zdCBlbD1kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnaGlkZGVuTWVzc2FnZScpO2VsLmhpZGRlbj0hZWwuaGlkZGVuOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdzaG93SGlkZUJ1dHRvbicpLnRleHRDb250ZW50PWVsLmhpZGRlbj8nU2hvdyBoaWRkZW4gbWVzc2FnZSc6J0hpZGUgbWVzc2FnZSc7Cn0pOwpkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnZW5hYmxlQnV0dG9uJykuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCgpPT57CiAgc2V0VGltZW91dCgoKT0+e2RvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdkZWxheWVkQnV0dG9uJykuZGlzYWJsZWQ9ZmFsc2U7ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2R5bmFtaWNSZXN1bHQnKS50ZXh0Q29udGVudD0nQnV0dG9uIGlzIG5vdyBlbmFibGVkJzt9LDIwMDApOwp9KTsKZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2RlbGF5ZWRCdXR0b24nKS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsKCk9PmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdkeW5hbWljUmVzdWx0JykudGV4dENvbnRlbnQ9J0RlbGF5ZWQgYnV0dG9uIGNsaWNrZWQnKTsKZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2FkZEl0ZW1CdXR0b24nKS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsKCk9PnsKICBjb25zdCBsaT1kb2N1bWVudC5jcmVhdGVFbGVtZW50KCdsaScpO2xpLnRleHRDb250ZW50PSdEeW5hbWljIGl0ZW0gJysoZG9jdW1lbnQucXVlcnlTZWxlY3RvckFsbCgnI2R5bmFtaWNMaXN0IGxpJykubGVuZ3RoKzEpOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdkeW5hbWljTGlzdCcpLmFwcGVuZENoaWxkKGxpKTsKfSk7CmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdyZW1vdmVJdGVtQnV0dG9uJykuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCgpPT5kb2N1bWVudC5xdWVyeVNlbGVjdG9yKCcjZHluYW1pY0xpc3QgbGk6bGFzdC1jaGlsZCcpPy5yZW1vdmUoKSk7CmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdzdGFydFByb2dyZXNzQnV0dG9uJykuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCgpPT57CiAgY29uc3QgYmFyPWRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdwcm9ncmVzc0JhcicpO2xldCB2YWx1ZT0wO2Jhci52YWx1ZT0wOwogIGNvbnN0IHRpbWVyPXNldEludGVydmFsKCgpPT57dmFsdWUrPTEwO2Jhci52YWx1ZT12YWx1ZTtkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgncHJvZ3Jlc3NUZXh0JykudGV4dENvbnRlbnQ9dmFsdWUrJyUnO2lmKHZhbHVlPj0xMDApY2xlYXJJbnRlcnZhbCh0aW1lcik7fSwxNTApOwp9KTsKZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2hvdmVyVGFyZ2V0JykuYWRkRXZlbnRMaXN0ZW5lcignbW91c2VlbnRlcicsKCk9PmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdob3ZlclJlc3VsdCcpLnRleHRDb250ZW50PSdNb3VzZSBpcyBob3ZlcmluZycpOwpkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnaG92ZXJUYXJnZXQnKS5hZGRFdmVudExpc3RlbmVyKCdtb3VzZWxlYXZlJywoKT0+ZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2hvdmVyUmVzdWx0JykudGV4dENvbnRlbnQ9J01vdXNlIGxlZnQgdGhlIHRhcmdldCcpOwpkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnZHJhZ1NvdXJjZScpLmFkZEV2ZW50TGlzdGVuZXIoJ2RyYWdzdGFydCcsZT0+ZS5kYXRhVHJhbnNmZXIuc2V0RGF0YSgndGV4dC9wbGFpbicsJ0RyYWdnZWQgaXRlbScpKTsKZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2Ryb3BUYXJnZXQnKS5hZGRFdmVudExpc3RlbmVyKCdkcmFnb3ZlcicsZT0+ZS5wcmV2ZW50RGVmYXVsdCgpKTsKZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2Ryb3BUYXJnZXQnKS5hZGRFdmVudExpc3RlbmVyKCdkcm9wJyxlPT57ZS5wcmV2ZW50RGVmYXVsdCgpO2RvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdkcm9wVGFyZ2V0JykudGV4dENvbnRlbnQ9ZS5kYXRhVHJhbnNmZXIuZ2V0RGF0YSgndGV4dC9wbGFpbicpKycgZHJvcHBlZCBzdWNjZXNzZnVsbHknO30pOwpkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgna2V5Ym9hcmRJbnB1dCcpLmFkZEV2ZW50TGlzdGVuZXIoJ2tleWRvd24nLGU9PntpZihlLmtleT09PSdFbnRlcicpZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2tleWJvYXJkUmVzdWx0JykudGV4dENvbnRlbnQ9J1lvdSBlbnRlcmVkOiAnK2UudGFyZ2V0LnZhbHVlO30pOwpkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbG9jYXRvclNhdmUnKS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsKCk9PmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdsb2NhdG9yU3RhdHVzJykudGV4dENvbnRlbnQ9J1N0YXR1czogU2F2ZWQgJytkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbG9jYXRvck5hbWUnKS52YWx1ZSk7CmRvY3VtZW50LnF1ZXJ5U2VsZWN0b3JBbGwoJy5kdXBsaWNhdGVCdXR0b24nKS5mb3JFYWNoKChiLGkpPT5iLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywoKT0+Yi50ZXh0Q29udGVudD0nQ2hvc2VuICcrKGkrMSkpKTsKZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2RvdWJsZUNsaWNrQnV0dG9uJykuYWRkRXZlbnRMaXN0ZW5lcignZGJsY2xpY2snLCgpPT5kb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnYnV0dG9uTWVzc2FnZScpLnRleHRDb250ZW50PSdEb3VibGUtY2xpY2sgZGV0ZWN0ZWQnKTsKZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3JpZ2h0Q2xpY2tCdXR0b24nKS5hZGRFdmVudExpc3RlbmVyKCdjb250ZXh0bWVudScsZT0+e2UucHJldmVudERlZmF1bHQoKTtkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnYnV0dG9uTWVzc2FnZScpLnRleHRDb250ZW50PSdSaWdodC1jbGljayBkZXRlY3RlZCc7fSk7CmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdub3JtYWxCdXR0b24nKS5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsKCk9PmRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdidXR0b25NZXNzYWdlJykudGV4dENvbnRlbnQ9J05vcm1hbCBidXR0b24gY2xpY2tlZCcpOwoKCi8vIENhc3VhbC1jb3B5IGRldGVycmVuY2Ugb25seS4gVGhpcyBkb2VzIG5vdCBwcm92aWRlIHN0cm9uZyBjb250ZW50IHByb3RlY3Rpb24uCi8vIE5hdGl2ZSBicm93c2VyIGNvbnRleHQgbWVudSBpcyBlbmFibGVkIHNvIGxlYXJuZXJzIGNhbiB1c2UgSW5zcGVjdCBFbGVtZW50Lgo=');const b=Uint8Array.from(d,c=>c.charCodeAt(0));const source=new TextDecoder().decode(b);(new Function(source))();})();</script>
+</div>
+</body>
+</html>
