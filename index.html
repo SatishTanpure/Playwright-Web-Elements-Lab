@@ -481,12 +481,38 @@ await page.goForward();</code></pre>
 <h3>Hover target</h3>
 <div id="hoverTarget" class="card" title="Hover over this card">Hover over this box</div>
 <p id="hoverResult" class="result"></p>
-</div>
+<!-- </div>
 <div class="group">
 <h3>Drag and drop</h3>
 <div id="dragSource" draggable="true" class="card">Drag this item</div>
 <div id="dropTarget" class="card" style="min-height:70px;border:2px dashed #789">Drop item here</div>
+</div> -->
+
+<div class="group">
+    <h3>Drag and drop</h3>
+
+    <div id="dragSource" draggable="true" class="card">
+        Drag this item
+    </div>
+
+    <div id="dropTarget"
+         class="card"
+         style="min-height:70px;border:2px dashed #789"
+         ondragover="event.preventDefault()"
+         ondrop="dropItem(event)">
+        Drop item here
+    </div>
 </div>
+
+<script>
+    function dropItem(event) {
+        event.preventDefault();
+
+        event.currentTarget.textContent =
+            'Dragged item dropped successfully';
+    }
+</script>
+  
 <div class="group">
 <h3>Keyboard input</h3>
 <label for="keyboardInput">Type and press Enter</label><br>
