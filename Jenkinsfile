@@ -47,21 +47,21 @@ pipeline {
         }
 
         // Stage 5: Copies application files from the Jenkins workspace to the deployment directory.
-        stage('Deploy Application') {
-            steps {
-                echo 'Starting application deployment'
+       stage('Deploy Application') {
+    steps {
+        echo 'Starting application deployment'
 
-                bat '''
-                    if not exist "C:\\Jenkins-Deployment\\Playwright-Web-Elements-Lab" mkdir "C:\\Jenkins-Deployment\\Playwright-Web-Elements-Lab"
+        bat '''
+            if not exist "C:\\Jenkins-Deployment\\Playwright-Web-Elements-Lab" mkdir "C:\\Jenkins-Deployment\\Playwright-Web-Elements-Lab"
 
-                    xcopy /E /I /Y "index.html" "C:\\Jenkins-Deployment\\Playwright-Web-Elements-Lab\\"
-                    xcopy /E /I /Y "css" "C:\\Jenkins-Deployment\\Playwright-Web-Elements-Lab\\css\\"
-                    xcopy /E /I /Y "js" "C:\\Jenkins-Deployment\\Playwright-Web-Elements-Lab\\js\\"
-                '''
+            copy /Y "index.html" "C:\\Jenkins-Deployment\\Playwright-Web-Elements-Lab\\index.html"
 
-                echo 'Application deployment completed'
-            }
-        }
+            echo Application file deployment completed
+        '''
+
+        echo 'Application deployment completed'
+    }
+}
 
         // Stage 6: Verifies that the application files exist in the deployment directory.
         stage('Post Deployment Validation') {
