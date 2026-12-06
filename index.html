@@ -495,12 +495,48 @@ await page.goForward();</code></pre>
 <h3>Hover target</h3>
 <div id="hoverTarget" class="card" title="Hover over this card">Hover over this box</div>
 <p id="hoverResult" class="result"></p>
-</div>
+<!-- </div>
 <div class="group">
 <h3>Drag and drop</h3>
 <div id="dragSource" draggable="true" class="card">Drag this item</div>
 <div id="dropTarget" class="card" style="min-height:70px;border:2px dashed #789">Drop item here</div>
+</div> -->
+<div class="group">
+    <h3>Drag and drop</h3>
+
+    <div id="dragSource" draggable="true" class="card">
+        Drag this item
+    </div>
+
+    <div id="dropTarget" class="card"
+         style="min-height:70px;border:2px dashed #789">
+        Drop item here
+    </div>
 </div>
+
+<script>
+    const source = document.getElementById('dragSource');
+    const target = document.getElementById('dropTarget');
+
+    source.addEventListener('dragstart', (event) => {
+        event.dataTransfer.setData('text/plain', 'Drag this item');
+    });
+
+    target.addEventListener('dragover', (event) => {
+        event.preventDefault();
+    });
+
+    target.addEventListener('drop', (event) => {
+        event.preventDefault();
+
+        const data = event.dataTransfer.getData('text/plain');
+
+        if (data === 'Drag this item') {
+            target.textContent = 'Dragged item dropped successfully';
+        }
+    });
+</script>
+  
 <div class="group">
 <h3>Keyboard input</h3>
 <label for="keyboardInput">Type and press Enter</label><br>
